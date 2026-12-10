@@ -5,20 +5,23 @@
 The static marketing, documentation, legal, contact, download and error site for **Infotray**, published by Aiplex at **https://infotray.aiplex.app**.
 
 - No build step. Plain HTML, hand-written CSS, dependency-free JavaScript.
-- Vercel-ready with `cleanUrls` and security headers.
-- The account and checkout pages are built separately; this folder links to `account.html` but does not create it.
+- Vercel-ready with `cleanUrls`, redirects and security headers.
+- Download-only: the website has no account, sign-in, checkout, payment or backend calls.
+- Accounts, plans, referrals and bug reports live inside the extension. Pro is purchased from the extension, which opens the backend-hosted payment page in the browser. Vault fields, values and files stay on the device.
 
 ## Pages
 
 | File | Production URL | Purpose |
 |---|---|---|
-| `index.html` | `/` | Landing page: hero, features, showcase, steps, security, pricing, FAQ, CTA |
-| `docs.html` | `/docs` | Install, unlock, profiles, drag-to-fill, backup, auto-lock, security, updates |
+| `index.html` | `/` | Landing page: release, features, security, pricing, install and download |
+| `docs.html` | `/docs` | Install, unlock, profiles, drag-to-fill, backup, auto-lock, security, account and Pro |
 | `privacy.html` | `/privacy` | Privacy policy with the visible IP clause |
 | `terms.html` | `/terms` | Terms of service with the visible IP clause |
-| `contact.html` | `/contact` | Aiplex support, issues, bug, privacy and partnership channels |
-| `download.html` | `/download` | Infotray 2.1.3 ZIP, SHA-256, size, install steps, requirements |
+| `contact.html` | `/contact` | Extension support, issues, bug, privacy and partnership channels |
+| `download.html` | `/download` | Infotray 2.2.0 ZIP, checksum, size placeholders, install steps, requirements |
 | `404.html` | `/404` | On-brand error page |
+
+The former account and payment pages, and their client scripts, have been removed. `vercel.json` permanently redirects the old account and payment routes to `/download`.
 
 ## Structure
 
@@ -40,9 +43,6 @@ website/
 │   │   ├── inner.css     # inner-page rail, checksum and 404 continuity layer
 │   │   └── styles.css    # imports the five partials
 │   ├── js/
-│   │   ├── config.js     # runtime API and version configuration
-│   │   ├── api.js        # API request helper
-│   │   ├── auth.js       # Google Identity Services and session helpers
 │   │   └── main.js       # nav, scrollspy, reveal, accordion, parallax, copy
 │   └── img/
 │       ├── logo.svg
@@ -51,7 +51,7 @@ website/
 │       ├── screenshot-light.png
 │       └── screenshot-dark.png
 ├── downloads/
-│   └── infotray-2.1.3.zip
+│   └── infotray-2.2.0.zip   # added by release integration
 ├── .github/
 │   └── copilot-instructions.md
 ├── llms.txt / ai.txt / robots.txt / sitemap.xml / humans.txt
@@ -81,7 +81,7 @@ Do not open `index.html` with `file://`; the analytics, font and JSON-LD tags ex
 
 ## Deploy to Vercel
 
-`vercel.json` sets `cleanUrls: true`, `trailingSlash: false`, security headers and asset cache rules.
+`vercel.json` sets `cleanUrls: true`, `trailingSlash: false`, permanent redirects, security headers and asset cache rules.
 
 ### Dashboard
 
@@ -123,78 +123,54 @@ These IDs are already in the `<head>` of every page:
 | Google Tag Manager | `GTM-PNZ4D9CD` | head snippet plus body `noscript` iframe |
 | Microsoft Clarity | `zq0emqbv1p` | clarity.ms tag snippet |
 
-The site sends page-view and interaction data only. The extension itself has no analytics and no network requests. Do not add vault data, emails or order details to analytics events.
+The site sends page-view and interaction data only. The vault itself has no analytics and no network requests. Do not add vault data, emails or order details to analytics events.
 
-## Server API
+## Extension account and payments
 
-The website reads its API base from `assets/js/config.js`:
+Account, plan, referral and purchase handling belong to the extension and its backend, outside this static folder. The website does not authenticate users, create sessions, call a backend, create orders or process payments. The extension can open Google sign-in and the backend-hosted payment page in the browser; those flows exchange only Google identity, plan, referral, payment order/status and limited device metadata, never vault contents.
 
-```
-https://infotrayserver-1.onrender.com
-```
+Do not add a website account system, payment script, backend endpoint or API client to this folder. The site must remain download-only.
 
-The backend handles Google identity, website profiles, Free/Pro entitlements, referrals, Razorpay orders and the private admin plane. It never receives vault fields, master passwords, attachments or browsing data.
+## Download ZIP and placeholders
 
-Backend README: https://github.com/Vrushabh100/infotrayserver
+Version 2.2.0 is not packaged by this repository change. Release integration adds `downloads/infotray-2.2.0.zip` and replaces these placeholders everywhere they appear:
 
-To test against a local API, append `?api=http://localhost:3000` to a page URL. The override is kept in `sessionStorage` for that tab only.
+- `__SIZE__` — the new ZIP size.
+- `__SHA256__` — the new ZIP SHA-256.
 
-## Updating the extension ZIP
+Placeholder locations:
 
-The download page publishes the file, byte size and SHA-256. Keep all three in sync.
+- `download.html` — download links, visible size, checksum block, meta/OG/Twitter copy, JSON-LD `fileSize`.
+- `index.html` — release card size and checksum, package specifications.
+- `humans.txt` — archive size and SHA-256.
+- `llms.txt` — download facts.
 
-1. Build the extension release from the extension folder. The package must contain `manifest.json` at its root.
+Do not invent a size or hash. Do not package the ZIP as part of a website copy change.
 
-   ```powershell
-   Compress-Archive -Path extension\* -DestinationPath dist\infotray-2.1.3.zip -Force
-   ```
+When integration supplies the real values:
 
-2. Copy the new ZIP into `downloads/` and remove the old version if the filename changes.
+1. Copy the approved ZIP into `downloads/`.
+2. Replace every placeholder with the measured values.
+3. Verify the ZIP serves as `application/zip` and the hash matches.
+4. Keep `download.html`, `index.html`, `humans.txt` and `llms.txt` in sync.
 
-   ```powershell
-   Copy-Item -LiteralPath "C:\Users\vrush\Desktop\infotray\infotray-pro-2.0.0\dist\infotray-2.1.3.zip" -Destination ".\downloads\infotray-2.1.3.zip" -Force
-   ```
-
-3. Compute the checksum and size.
-
-   ```powershell
-   Get-FileHash .\downloads\infotray-2.1.3.zip -Algorithm SHA256
-   (Get-Item .\downloads\infotray-2.1.3.zip).Length
-   ```
-
-4. Update every occurrence of the old values:
-
-   - `download.html` — download link, `.download-meta` size, `#download-hash`, OS/version copy.
-   - `index.html` — hero download link, version labels, final CTA link.
-   - `docs.html` — install and update links and version references.
-   - `humans.txt` — archive, SHA-256, size.
-   - `llms.txt` — download facts.
-   - `assets/js/config.js` — `VERSION`.
-
-5. If the filename changes, update `vercel.json` `Content-Disposition` and the `downloads/(.*).zip` header rule.
-
-6. Re-verify:
-
-   ```powershell
-   # Start the local server first
-   Invoke-WebRequest http://localhost:8088/downloads/infotray-2.1.3.zip -Method Head
-   Get-FileHash .\downloads\infotray-2.1.3.zip -Algorithm SHA256
-   ```
-
-## Verification checklist
+## Verification
 
 ```powershell
 # JavaScript syntax
-node --check assets\js\config.js
-node --check assets\js\api.js
-node --check assets\js\auth.js
 node --check assets\js\main.js
 
-# ZIP checksum
-Get-FileHash .\downloads\infotray-2.1.3.zip -Algorithm SHA256
+# JSON configuration
+Get-Content .\vercel.json -Raw | ConvertFrom-Json | Out-Null
+```
 
-# Local HTTP checks (run the server in another terminal)
-1..7 | ForEach-Object { }
+Run a static scan for the removed account, authentication, API and payment runtime references. The release requires zero hits in production pages and scripts. The only allowed hits are the required permanent redirects in `vercel.json` and the privacy/terms processor mentions.
+
+Account and payment processor mentions are limited to extension-flow explanations in the documentation and legal pages. No page loads a sign-in, account, payment or backend script.
+
+Local HTTP checks (run the server in another terminal):
+
+```powershell
 Invoke-WebRequest http://localhost:8088/ -UseBasicParsing | Select-Object StatusCode
 Invoke-WebRequest http://localhost:8088/docs.html -UseBasicParsing | Select-Object StatusCode
 Invoke-WebRequest http://localhost:8088/privacy.html -UseBasicParsing | Select-Object StatusCode
@@ -208,8 +184,7 @@ Check the page at 360 px, 768 px, 1280 px and 1440 px widths. Confirm no horizon
 
 ## Notes
 
-- `assets/js/auth.js`, `api.js`, `config.js` and `main.js` are shared with the account build. Do not rewrite them for marketing-only needs.
-- The account and checkout pages (`account.html`, `checkout.html`) are separate deliverables. Links to `account.html` resolve once that build is deployed.
-- Never commit secrets. Razorpay secrets, Google client secrets, JWT secrets, MongoDB credentials and the admin key belong only in the backend environment.
-- See `DEPLOYMENT.md` for the domain, OAuth origins, CSP notes and post-deploy checks.
-
+- `assets/js/main.js` is the only site script. Do not reintroduce account, authentication, API or payment clients.
+- Never commit secrets. Payment provider secrets, Google client secrets, JWT secrets, MongoDB credentials and admin keys belong only in the extension backend environment.
+- Preserve the hidden `#ip-notice`, the exact IP clause, analytics IDs, canonical URLs and security headers.
+- See `DEPLOYMENT.md` for domain, redirect, CSP and post-deploy checks.

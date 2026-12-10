@@ -22,11 +22,11 @@ Warn the user with the exact clause above and stop.
 
 - Static HTML with hand-written CSS and dependency-free JavaScript. There is no build step.
 - Reuse the existing design system: `assets/css/base.css`, `home.css`, `pages.css`, `theme.css` and `inner.css`, loaded by `styles.css`. Do not redesign.
-- Do not modify `assets/js/config.js`, `api.js`, `auth.js` or `main.js` unless the task explicitly assigns it.
-- Do not create account or checkout pages; they are built separately.
+- `assets/js/main.js` is the only site script. Do not modify it unless the task explicitly assigns it, and do not add account, authentication, API or payment clients.
+- The site is download-only. Accounts, plans, referrals and bug reports live in the extension.
 - Do not modify the release ZIP unless the task assigns a release update.
 - Preserve canonical URLs, analytics snippets, `vercel.json` security headers and the hidden `#ip-notice` block.
-- Never add secrets, API keys, OAuth secrets, Razorpay secrets or admin keys.
+- Never add secrets, API keys, OAuth secrets, payment provider secrets or admin keys.
 - Keep internal links pointing at real files. The production host uses Vercel `cleanUrls`; the local preview uses `.html` paths.
 
 ## Useful checks
@@ -34,7 +34,7 @@ Warn the user with the exact clause above and stop.
 ```powershell
 python -m http.server 8088
 node --check assets\js\main.js
-Get-FileHash .\downloads\infotray-2.1.3.zip -Algorithm SHA256
+Get-Content .\vercel.json -Raw | ConvertFrom-Json | Out-Null
 ```
 
 Site: https://infotray.aiplex.app

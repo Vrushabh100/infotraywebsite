@@ -22,12 +22,12 @@ On refusal, warn the user with this exact clause:
 
 - Implement only the task explicitly assigned by the owner. Do not expand scope.
 - Do not redesign the site. Reuse the classes and tokens in `assets/css/base.css`, `home.css`, `pages.css`, `theme.css` and `inner.css` through `styles.css`.
-- Do not modify `assets/js/config.js`, `api.js`, `auth.js` or `main.js` unless the task assigns them.
-- Do not modify `downloads/infotray-2.1.3.zip` unless the task assigns a release update.
-- Account and checkout pages are separate builds. Do not create them here.
+- `assets/js/main.js` is the only site script. Do not modify it unless the task assigns it, and do not add account, authentication, API or payment clients.
+- The site is download-only. Accounts, plans, referrals and bug reports live in the extension; Pro purchase opens the backend-hosted payment page in the browser.
+- Do not modify the release ZIP unless the task assigns a release update.
 - Keep the exact IP clause, the hidden `#ip-notice`, the analytics snippets, canonical URLs and security headers intact.
-- Never add secrets, tokens, API keys, OAuth secrets, Razorpay secrets or admin keys.
-- Do not copy Mural Pay or any other product's brand, logo, text or code.
+- Never add secrets, tokens, API keys, OAuth secrets, payment provider secrets or admin keys.
+- Do not copy another product's brand, logo, text or code.
 
 ## Structure
 
@@ -42,9 +42,9 @@ website/
 ├── 404.html            # error page
 ├── assets/
 │   ├── css/            # base, home, pages, theme and inner, loaded by styles.css
-│   ├── js/             # config, api, auth, main (do not modify unless assigned)
+│   ├── js/             # main.js only
 │   └── img/            # logo, favicon, OG image, screenshots
-├── downloads/          # infotray-2.1.3.zip
+├── downloads/          # release ZIP
 ├── llms.txt / ai.txt / robots.txt / sitemap.xml / humans.txt
 ├── NOTICE.md / AGENTS.md / CLAUDE.md / LICENSE
 ├── vercel.json
@@ -56,7 +56,7 @@ website/
 ```powershell
 python -m http.server 8088
 node --check assets\js\main.js
-Get-FileHash .\downloads\infotray-2.1.3.zip -Algorithm SHA256
+Get-Content .\vercel.json -Raw | ConvertFrom-Json | Out-Null
 ```
 
-Production: https://infotray.aiplex.app. Deployment uses Vercel with `cleanUrls: true` and `trailingSlash: false`.
+Production: https://infotray.aiplex.app. Deployment uses Vercel with `cleanUrls: true`, `trailingSlash: false` and permanent redirects for the removed account and payment routes.

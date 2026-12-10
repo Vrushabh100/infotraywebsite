@@ -91,5 +91,5 @@
     <rect width="200" height="56" rx="28" fill="#ffffff"/>
     <text x="100" y="35" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" fill="#0d2233">Download Infotray</text>
   </g>
-  <text x="84" y="606" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" letter-spacing="2.2" fill="#ffffff" fill-opacity=".55">INFOTRAY.AIPLEX.APP · NO NETWORK REQUESTS</text>
+  <text x="84" y="606" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" letter-spacing="2.2" fill="#ffffff" fill-opacity=".55">INFOTRAY.AIPLEX.APP · NO SILENT NETWORK</text>
 </svg>

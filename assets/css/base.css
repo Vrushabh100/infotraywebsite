@@ -887,6 +887,10 @@ body.nav-open .mobile-drawer {
   width: 100%;
 }
 
+.mobile-drawer__actions .btn:only-child {
+  grid-column: 1 / -1;
+}
+
 /* Footer ----------------------------------------------------------------- */
 
 .site-footer {

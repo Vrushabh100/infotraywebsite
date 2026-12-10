@@ -4,10 +4,5 @@
 
 User-agent: *
 Allow: /
-Disallow: /account
-Disallow: /account.html
-Disallow: /checkout
-Disallow: /checkout.html
-Disallow: /api/
 
 Sitemap: https://infotray.aiplex.app/sitemap.xml
