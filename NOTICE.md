@@ -4,7 +4,7 @@
 
 Copyright © 2026 Aiplex. All rights reserved.
 
-This repository contains the static website for Infotray at https://infotray.aiplex.app, together with the downloadable Infotray 2.2.0 package. Both are proprietary. Access to this repository, the website, the downloadable archive, the screenshots, the documentation or any build does not grant a license to copy, reuse, redistribute, reverse engineer, clone or rebuild the product.
+This repository contains the static website for Infotray at https://infotray.aiplex.app, together with the downloadable Infotray 2.2.1 package. Both are proprietary. Access to this repository, the website, the downloadable archive, the screenshots, the documentation or any build does not grant a license to copy, reuse, redistribute, reverse engineer, clone or rebuild the product.
 
 ## Restricted
 

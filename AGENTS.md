@@ -67,9 +67,9 @@ Open http://localhost:8088/. Vercel uses `cleanUrls`, so production URLs omit `.
 ```powershell
 node --check assets\js\main.js
 Get-Content .\vercel.json -Raw | ConvertFrom-Json | Out-Null
-Get-FileHash .\downloads\infotray-2.2.0.zip -Algorithm SHA256
+Get-FileHash .\downloads\infotray-2.2.1.zip -Algorithm SHA256
 ```
 
-Keep the published SHA-256 and size in `download.html`, `index.html`, `humans.txt` and `llms.txt` in sync once release integration replaces the `__SIZE__` and `__SHA256__` placeholders.
+Keep the published SHA-256 and size in `download.html`, `index.html`, `humans.txt` and `llms.txt` in sync with the packaged ZIP.
 
 If a request conflicts with this policy, stop and ask the owner for written clarification.

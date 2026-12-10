@@ -13,7 +13,7 @@ Do not put secrets in this repository. Payment provider secrets, Google client s
 - Vercel account with access to the Aiplex project or team.
 - DNS control for `aiplex.app`.
 - The static files in this folder, unmodified except for approved content.
-- Release integration must add `downloads/infotray-2.2.0.zip` and replace the `__SIZE__` and `__SHA256__` placeholders before the download page is published.
+- Release integration must add `downloads/infotray-2.2.1.zip` and publish its measured size and SHA-256 before the download page is deployed.
 
 ## 2. Vercel project
 
@@ -40,7 +40,7 @@ npx vercel --prod
 - `cleanUrls: true` — `/docs` serves `docs.html`.
 - `trailingSlash: false` — `/docs/` redirects to `/docs`.
 - Permanent redirects for the former account and payment routes to `/download`.
-- A permanent redirect from `/downloads/infotray-2.1.3.zip` to `/downloads/infotray-2.2.0.zip`.
+- Permanent redirects from `/downloads/infotray-2.1.3.zip` and `/downloads/infotray-2.2.0.zip` to `/downloads/infotray-2.2.1.zip`.
 - Security headers on every path.
 - Seven-day cache for `/assets/*`.
 - `application/zip`, attachment disposition and one-day cache for `/downloads/*.zip`.
@@ -67,7 +67,8 @@ Verify HTTPS and the apex/subdomain behavior after DNS propagates. Do not change
 |---|---|---|
 | `/account` and its `.html` variant | `/download` | 308 permanent |
 | `/checkout` and its `.html` variant | `/download` | 308 permanent |
-| `/downloads/infotray-2.1.3.zip` | `/downloads/infotray-2.2.0.zip` | 308 permanent |
+| `/downloads/infotray-2.1.3.zip` | `/downloads/infotray-2.2.1.zip` | 308 permanent |
+| `/downloads/infotray-2.2.0.zip` | `/downloads/infotray-2.2.1.zip` | 308 permanent |
 
 The Content-Security-Policy allows:
 
@@ -86,7 +87,7 @@ Rules:
 - Do not add Google identity, payment provider or backend origins to this static site's CSP.
 - If a new analytics endpoint is added, extend only the specific directive that needs it and test in a private window.
 - If analytics breaks, open DevTools → Console, read the blocked directive and update that directive. Do not disable the CSP to diagnose it.
-- `Content-Disposition` on the ZIP is set in `vercel.json`; keep the filename aligned with the release (`infotray-2.2.0.zip`).
+- `Content-Disposition` on the ZIP is set in `vercel.json`; keep the filename aligned with the release (`infotray-2.2.1.zip`).
 
 ## 5. Post-deploy checks
 
@@ -117,10 +118,10 @@ Check:
 - [ ] `/docs` loads, the sidebar links scroll, and the Account and Pro section is present.
 - [ ] `/privacy` and `/terms` show the full IP clause; other pages do not.
 - [ ] `/contact` shows all five email channels and four social links.
-- [ ] `/download` shows version 2.2.0 and the integrated size and SHA-256 (not placeholders).
+- [ ] `/download` shows version 2.2.1 and the measured size and SHA-256.
 - [ ] The ZIP downloads with `Content-Type: application/zip`, the expected filename and a matching SHA-256.
 - [ ] The former account and payment routes return permanent redirects to `/download`.
-- [ ] The old ZIP URL redirects to `/downloads/infotray-2.2.0.zip`.
+- [ ] The 2.1.3 and 2.2.0 ZIP URLs redirect to `/downloads/infotray-2.2.1.zip`.
 - [ ] `https://infotray.aiplex.app/assets/css/styles.css` returns 200 and the images load.
 - [ ] `https://infotray.aiplex.app/sitemap.xml`, `robots.txt`, `llms.txt` and `ai.txt` return 200.
 - [ ] No mixed-content or CSP errors in the browser console.
@@ -143,10 +144,10 @@ $r.Headers["Permissions-Policy"]
 ZIP spot-check:
 
 ```powershell
-$zip = Invoke-WebRequest -Uri "https://infotray.aiplex.app/downloads/infotray-2.2.0.zip" -OutFile "$env:TEMP\infotray-2.2.0.zip" -PassThru
+$zip = Invoke-WebRequest -Uri "https://infotray.aiplex.app/downloads/infotray-2.2.1.zip" -OutFile "$env:TEMP\infotray-2.2.1.zip" -PassThru
 $zip.Headers["Content-Type"]
 $zip.Headers["Content-Disposition"]
-Get-FileHash "$env:TEMP\infotray-2.2.0.zip" -Algorithm SHA256
+Get-FileHash "$env:TEMP\infotray-2.2.1.zip" -Algorithm SHA256
 ```
 
 ## 6. Rollback
@@ -164,7 +165,7 @@ If a bad ZIP was published, restore the previous ZIP and checksum in the same ro
 - [ ] `node --check assets\js\main.js` passes.
 - [ ] All seven pages return 200 on the local server.
 - [ ] Internal links and anchors resolve.
-- [ ] Release integration replaced every `__SIZE__` and `__SHA256__` placeholder with measured values.
+- [ ] The published size and SHA-256 match the measured `infotray-2.2.1.zip`.
 - [ ] The ZIP SHA-256 and byte size match the page.
 - [ ] Analytics IDs are unchanged unless intentionally rotated.
 - [ ] `vercel.json` is valid JSON.

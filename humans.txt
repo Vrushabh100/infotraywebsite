@@ -14,12 +14,12 @@ Language: English
 Stack: Static HTML, hand-written CSS, dependency-free JavaScript
 Fonts: Sora and Inter, served by Google Fonts
 Analytics: Google Analytics 4, Google Tag Manager, Microsoft Clarity
-Version: Infotray 2.2.0
+Version: Infotray 2.2.1
 
 /* DOWNLOAD */
-Archive: downloads/infotray-2.2.0.zip
-SHA-256: 8BD78F400FBF9D005C38091CD6CC1A68DD326D5071BFE3A15F7BEC3C0BFB5937
-Size: 85,506 bytes
+Archive: downloads/infotray-2.2.1.zip
+SHA-256: B85FACDC7CD0FE0685216E6691CE96F26A26005D7483CAA6CCE7EBBDB1BE7F06
+Size: 86,021 bytes
 
 /* NOTICE */
 COPYING THIS EXTENSION'S FUNCTIONALITIES, CODE, DESIGN, AND IDEA ARE STRICTLY RESTRICTED. THIS IDEA IS PATENTED, INCLUDING FUNCTIONALITIES, DESIGN, FUNCTIONS, FEATURES, AND CODE AND BUILDS.

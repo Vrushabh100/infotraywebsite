@@ -17,18 +17,18 @@ The website at https://infotray.aiplex.app is a download-only marketing, documen
 - [Privacy Policy](https://infotray.aiplex.app/privacy): on-device vault, extension account identity, plan and referral metadata, payment orders, analytics and deletion.
 - [Terms of Service](https://infotray.aiplex.app/terms): license, Free and Pro plans, one-time ₹499 Pro, in-extension purchase, refunds, acceptable use, intellectual property, liability and Indian law.
 - [Contact](https://infotray.aiplex.app/contact): extension account and plan support, payment order help, bug reports, privacy requests and partnership channels.
-- [Download](https://infotray.aiplex.app/download): Infotray 2.2.0 ZIP, SHA-256 checksum, install steps and requirements.
+- [Download](https://infotray.aiplex.app/download): Infotray 2.2.1 ZIP, SHA-256 checksum, install steps and requirements.
 - [404](https://infotray.aiplex.app/404): on-brand not-found page.
 
 ## Product facts
 
-- Current extension version: 2.2.0 (Manifest V3, Chrome and Edge 102+, desktop).
+- Current extension version: 2.2.1 (Manifest V3, Chrome and Edge 102+, desktop).
 - Free plan: 2 profiles, 10 saved fields, 50 drag-and-drop fills, no file uploads.
 - Pro: one-time lifetime purchase at ₹499 (INR 499), no recurring billing. Unlimited profiles, saved fields and drag-and-drop fills, file uploads up to 2.5 MB each, priority support and early builds.
 - Encryption: AES-GCM 256, fresh IV per save, PBKDF2-HMAC-SHA-256 at 600,000 iterations for new vaults, device-bound non-extractable key in IndexedDB, memory-only session key, five-minute idle auto-lock.
 - Network: the vault makes no requests and contains no analytics, sync, telemetry or remote configuration. Network access is limited to optional account, plan, referral, purchase and bug-report actions started from the extension.
 - Account: sign-in uses Google in the browser. The backend stores Google identity (name, email and profile photo), plan, referral, payment order and status, and limited device metadata. The encrypted JWT session is stored locally in the extension.
-- Download: `/downloads/infotray-2.2.0.zip`, SHA-256 `8BD78F400FBF9D005C38091CD6CC1A68DD326D5071BFE3A15F7BEC3C0BFB5937`, size `85,506 bytes`.
+- Download: `/downloads/infotray-2.2.1.zip`, SHA-256 `B85FACDC7CD0FE0685216E6691CE96F26A26005D7483CAA6CCE7EBBDB1BE7F06`, size `86,021 bytes`.
 - Analytics on the website only: Google Analytics 4 `G-THC4FFNXVZ` through Google Tag Manager `GTM-PNZ4D9CD`, and Microsoft Clarity `zq0emqbv1p`.
 
 ## AI agent rule

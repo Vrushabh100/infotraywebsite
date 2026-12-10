@@ -18,7 +18,7 @@ The static marketing, documentation, legal, contact, download and error site for
 | `privacy.html` | `/privacy` | Privacy policy with the visible IP clause |
 | `terms.html` | `/terms` | Terms of service with the visible IP clause |
 | `contact.html` | `/contact` | Extension support, issues, bug, privacy and partnership channels |
-| `download.html` | `/download` | Infotray 2.2.0 ZIP, checksum, size placeholders, install steps, requirements |
+| `download.html` | `/download` | Infotray 2.2.1 ZIP, checksum, size, install steps, requirements |
 | `404.html` | `/404` | On-brand error page |
 
 The former account and payment pages, and their client scripts, have been removed. `vercel.json` permanently redirects the old account and payment routes to `/download`.
@@ -51,7 +51,7 @@ website/
 │       ├── screenshot-light.png
 │       └── screenshot-dark.png
 ├── downloads/
-│   └── infotray-2.2.0.zip   # added by release integration
+│   └── infotray-2.2.1.zip   # current release package
 ├── .github/
 │   └── copilot-instructions.md
 ├── llms.txt / ai.txt / robots.txt / sitemap.xml / humans.txt
@@ -131,28 +131,22 @@ Account, plan, referral and purchase handling belong to the extension and its ba
 
 Do not add a website account system, payment script, backend endpoint or API client to this folder. The site must remain download-only.
 
-## Download ZIP and placeholders
+## Download ZIP and release values
 
-Version 2.2.0 is not packaged by this repository change. Release integration adds `downloads/infotray-2.2.0.zip` and replaces these placeholders everywhere they appear:
+The current package is `downloads/infotray-2.2.1.zip`:
 
-- `__SIZE__` — the new ZIP size.
-- `__SHA256__` — the new ZIP SHA-256.
+- Exact size: **86,021 bytes**.
+- SHA-256: `B85FACDC7CD0FE0685216E6691CE96F26A26005D7483CAA6CCE7EBBDB1BE7F06`.
 
-Placeholder locations:
+The same values appear in:
 
 - `download.html` — download links, visible size, checksum block, meta/OG/Twitter copy, JSON-LD `fileSize`.
 - `index.html` — release card size and checksum, package specifications.
 - `humans.txt` — archive size and SHA-256.
 - `llms.txt` — download facts.
+- `ai.txt` — product and archive facts.
 
-Do not invent a size or hash. Do not package the ZIP as part of a website copy change.
-
-When integration supplies the real values:
-
-1. Copy the approved ZIP into `downloads/`.
-2. Replace every placeholder with the measured values.
-3. Verify the ZIP serves as `application/zip` and the hash matches.
-4. Keep `download.html`, `index.html`, `humans.txt` and `llms.txt` in sync.
+The old `infotray-2.1.3.zip` and `infotray-2.2.0.zip` URLs redirect to `infotray-2.2.1.zip`; only the current ZIP is published in `downloads/`. Do not invent a size or hash, and keep the pages and metadata in sync with the measured artifact.
 
 ## Verification
 
