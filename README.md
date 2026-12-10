@@ -130,7 +130,7 @@ The site sends page-view and interaction data only. The extension itself has no 
 The website reads its API base from `assets/js/config.js`:
 
 ```
-https://infotrayserver.onrender.com
+https://infotrayserver-1.onrender.com
 ```
 
 The backend handles Google identity, website profiles, Free/Pro entitlements, referrals, Razorpay orders and the private admin plane. It never receives vault fields, master passwords, attachments or browsing data.

@@ -78,7 +78,9 @@ OAuth consent screen scopes: `openid`, `email`, `profile`. The browser client ID
 
 ## 5. Backend and payments
 
-The backend base URL is `https://infotrayserver.onrender.com`. The website calls `/api/auth/google`, `/api/auth/me`, `/api/plan`, `/api/profile`, `/api/referral/*`, `/api/payments/*` and the public order endpoint.
+The backend base URL is `https://infotrayserver-1.onrender.com`. The website calls `/api/auth/google`, `/api/auth/me`, `/api/plan`, `/api/profile`, `/api/referral/*`, `/api/payments/*` and the public order endpoint.
+
+> **Render service:** `infotrayserver-1`. The Razorpay webhook URL is now `https://infotrayserver-1.onrender.com/api/payments/webhook`.
 
 Before accepting money:
 
@@ -86,7 +88,7 @@ Before accepting money:
 - Confirm the backend CORS allow-list contains the exact origin `https://infotray.aiplex.app`.
 - Confirm Razorpay live keys and webhook secret are set only in the Render environment.
 - Confirm `PAYMENTS_MODE=live` and `/api/payments/mock-pay` returns 404.
-- Add the Razorpay webhook `https://infotrayserver.onrender.com/api/payments/webhook` and subscribe to the required payment events.
+- Add the Razorpay webhook `https://infotrayserver-1.onrender.com/api/payments/webhook` and subscribe to the required payment events.
 
 ## 6. CSP notes
 
@@ -99,7 +101,7 @@ The Content-Security-Policy is in `vercel.json` and allows:
 - Google Identity Services (`accounts.google.com`).
 - Razorpay checkout (`checkout.razorpay.com`, `api.razorpay.com`, `*.razorpay.com`).
 - `frame-ancestors 'none'` and `X-Frame-Options: DENY`, so the site cannot be embedded.
-- `connect-src` to `https://infotrayserver.onrender.com`.
+- `connect-src` to `https://infotrayserver-1.onrender.com`.
 
 Rules:
 
