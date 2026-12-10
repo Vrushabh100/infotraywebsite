@@ -3,7 +3,7 @@
    The override is kept in sessionStorage for this tab only. */
 window.INFOTRAY_CONFIG = {
   API_BASE: 'https://infotrayserver-1.onrender.com',
-  GOOGLE_CLIENT_ID: '435342991555-v6cc5jdvv1b4q7n8vf61fskbaoh29cm2.apps.googleusercontent.com',
+  GOOGLE_CLIENT_ID: '682635040069-00r8kgg48job3mjojnepk0b9i60lb4s9.apps.googleusercontent.com',
   WEBSITE_URL: 'https://infotray.aiplex.app',
   VERSION: '2.1.3'
 };
