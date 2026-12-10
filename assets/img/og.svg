@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Infotray — Your identity, sealed in glass.">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0a2f4a"/>
+      <stop offset=".36" stop-color="#1d5a7d"/>
+      <stop offset=".68" stop-color="#6eaed6"/>
+      <stop offset="1" stop-color="#c9e8f7"/>
+    </linearGradient>
+    <radialGradient id="lav" cx=".74" cy=".28" r=".6">
+      <stop stop-color="#b9a7ff" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#b9a7ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="peach" cx=".88" cy=".82" r=".5">
+      <stop stop-color="#ffd2c2" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ffd2c2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb" cx=".35" cy=".26" r=".8">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".16" stop-color="#e8f6fe"/>
+      <stop offset=".5" stop-color="#9ed1ea"/>
+      <stop offset=".78" stop-color="#4f8db6"/>
+      <stop offset="1" stop-color="#173f5c"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="0" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dcefff"/>
+    </linearGradient>
+    <filter id="blur40" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="40"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#sky)"/>
+  <rect width="1200" height="630" fill="url(#lav)"/>
+  <rect width="1200" height="630" fill="url(#peach)"/>
+  <g opacity=".28" stroke="#ffffff" stroke-width="1" fill="none">
+    <ellipse cx="905" cy="318" rx="290" ry="118" transform="rotate(-24 905 318)"/>
+    <ellipse cx="905" cy="318" rx="235" ry="235" transform="rotate(9 905 318)" opacity=".5"/>
+    <ellipse cx="905" cy="318" rx="330" ry="82" transform="rotate(18 905 318)" opacity=".4" stroke-dasharray="3 10"/>
+  </g>
+  <g filter="url(#blur40)" opacity=".55">
+    <circle cx="1030" cy="176" r="70" fill="#ffd2c2" fill-opacity=".55"/>
+    <circle cx="794" cy="470" r="56" fill="#a5eee4" fill-opacity=".5"/>
+  </g>
+  <circle cx="905" cy="318" r="128" fill="url(#orb)" stroke="#ffffff" stroke-opacity=".8" stroke-width="2"/>
+  <circle cx="905" cy="318" r="98" fill="none" stroke="#ffffff" stroke-opacity=".5"/>
+  <circle cx="905" cy="318" r="72" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".65"/>
+  <circle cx="905" cy="292" r="17" fill="#0d2233" fill-opacity=".72"/>
+  <path d="M905 307v43c0 7 6 12 13 12h9" fill="none" stroke="#0d2233" stroke-opacity=".72" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".55">
+    <rect x="690" y="196" width="168" height="56" rx="18"/>
+    <rect x="968" y="240" width="164" height="56" rx="18"/>
+    <rect x="978" y="414" width="150" height="56" rx="18"/>
+    <rect x="676" y="392" width="148" height="56" rx="18"/>
+  </g>
+  <g font-family="Inter, Segoe UI, Arial, sans-serif" fill="#ffffff">
+    <g opacity=".95">
+      <circle cx="718" cy="224" r="12" fill="#ffffff" fill-opacity=".22"/>
+      <text x="740" y="219" font-size="10" letter-spacing="2.4" opacity=".7">NAME</text>
+      <text x="740" y="237" font-size="15" font-weight="600">Priya Sharma</text>
+    </g>
+    <g opacity=".95">
+      <circle cx="996" cy="268" r="12" fill="#ffffff" fill-opacity=".22"/>
+      <text x="1018" y="263" font-size="10" letter-spacing="2.4" opacity=".7">EMAIL</text>
+      <text x="1018" y="281" font-size="15" font-weight="600">priya@…</text>
+    </g>
+    <g opacity=".95">
+      <circle cx="1006" cy="442" r="12" fill="#ffffff" fill-opacity=".22"/>
+      <text x="1028" y="437" font-size="10" letter-spacing="2.4" opacity=".7">PASSWORD</text>
+      <text x="1028" y="455" font-size="15" font-weight="600">••••••••</text>
+    </g>
+    <g opacity=".95">
+      <circle cx="704" cy="420" r="12" fill="#ffffff" fill-opacity=".22"/>
+      <text x="726" y="415" font-size="10" letter-spacing="2.4" opacity=".7">ID</text>
+      <text x="726" y="433" font-size="15" font-weight="600">AADHAAR · 9284</text>
+    </g>
+  </g>
+  <g transform="translate(84 78)">
+    <rect width="52" height="52" rx="15" fill="#ffffff" fill-opacity=".18" stroke="#ffffff" stroke-opacity=".65"/>
+    <circle cx="26" cy="24" r="5.5" fill="#ffffff" fill-opacity=".92"/>
+    <path d="M26 29v8c0 1.8 1.4 3.2 3.2 3.2h2" fill="none" stroke="#ffffff" stroke-opacity=".92" stroke-width="2.6" stroke-linecap="round"/>
+    <text x="70" y="35" font-family="Sora, Inter, Segoe UI, sans-serif" font-size="24" font-weight="600" letter-spacing="6.5" fill="#ffffff">INFOTRAY</text>
+  </g>
+  <text x="84" y="300" font-family="Sora, Inter, Segoe UI, sans-serif" font-size="74" font-weight="600" letter-spacing="-2.5" fill="url(#word)">Your identity,</text>
+  <text x="84" y="382" font-family="Sora, Inter, Segoe UI, sans-serif" font-size="74" font-weight="600" letter-spacing="-2.5" fill="#e8dcff">sealed in glass.</text>
+  <text x="84" y="452" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" fill="#ffffff" fill-opacity=".78">Encrypted, local-first identity vault for Chrome and Edge.</text>
+  <g transform="translate(84 504)">
+    <rect width="200" height="56" rx="28" fill="#ffffff"/>
+    <text x="100" y="35" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" fill="#0d2233">Download Infotray</text>
+  </g>
+  <text x="84" y="606" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" letter-spacing="2.2" fill="#ffffff" fill-opacity=".55">INFOTRAY.AIPLEX.APP · NO NETWORK REQUESTS</text>
+</svg>

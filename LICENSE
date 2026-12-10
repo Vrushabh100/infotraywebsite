@@ -1,0 +1,39 @@
+# Infotray Website — Proprietary License
+
+Copyright © 2026 Aiplex. All rights reserved.
+
+**COPYING THIS EXTENSION'S FUNCTIONALITIES, CODE, DESIGN, AND IDEA ARE STRICTLY RESTRICTED. THIS IDEA IS PATENTED, INCLUDING FUNCTIONALITIES, DESIGN, FUNCTIONS, FEATURES, AND CODE AND BUILDS.**
+
+## No license granted by access
+
+This repository, the Infotray website, the Infotray extension package, the documentation, the screenshots and all related assets are proprietary to Aiplex. Access to any of them does not grant a license to use, copy, modify, distribute, sublicense, reverse engineer or create derivative works from them.
+
+## Limited permission
+
+You may view the public website at https://infotray.aiplex.app and install the extension package for your own personal, lawful use under the Terms of Service at https://infotray.aiplex.app/terms. That permission is limited, non-exclusive, non-transferable and revocable. It does not transfer ownership of any intellectual property.
+
+## Prohibited
+
+Unless Aiplex gives prior written permission, you may not:
+
+- copy, publish, distribute, sell, rent, lease or sublicense the website, extension or any part of them;
+- modify, adapt, translate or create derivative works from the code, copy, design, screenshots or documentation;
+- reverse engineer, decompile, disassemble or attempt to extract source code or implementation details from any build, except where a mandatory law expressly permits it despite this restriction;
+- clone, imitate or create a functionally equivalent product, lookalike, clean-room equivalent or derivative based on the product idea, interaction design or visual design;
+- remove, obscure or alter any copyright, patent, proprietary or license notice.
+
+## Third-party components
+
+The extension package includes the open-source liquid-glass-web rendering engine. Its own license header is preserved in the package and applies only to that component. No third-party license grants rights to Infotray as a whole.
+
+## No warranty
+
+The website and software are provided "as is" without warranties of any kind, to the maximum extent permitted by law.
+
+## Contact
+
+- Licensing and permissions: businesspartners@aiplex.app
+- Support: support@aiplex.app
+- Privacy: privacycincerns@aiplex.app
+
+Governing law: India.

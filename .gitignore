@@ -1,0 +1,14 @@
+# Non-production artifacts (kept on disk, excluded from git)
+_reference/
+InfoTray Website Preview.zip
+preview.html
+preview.css
+preview-*.png
+index-*.png
+page-*.png
+account-*.png
+checkout-*.png
+qa-*.png
+*.local.*
+.vercel/
+node_modules/

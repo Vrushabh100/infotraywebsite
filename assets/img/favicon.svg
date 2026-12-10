@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Infotray">
+  <defs>
+    <linearGradient id="f-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f8fdff"/>
+      <stop offset=".5" stop-color="#c7e7f7"/>
+      <stop offset="1" stop-color="#6eaed6"/>
+    </linearGradient>
+    <linearGradient id="f-ink" x1="24" y1="20" x2="40" y2="45" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#163a52"/>
+      <stop offset="1" stop-color="#0a1822"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#f-bg)" stroke="#ffffff" stroke-width="2"/>
+  <ellipse cx="32" cy="33" rx="24" ry="9" transform="rotate(-27 32 33)" fill="none" stroke="#0d2233" stroke-opacity=".45" stroke-width="1.6"/>
+  <circle cx="32" cy="31.5" r="14" fill="#ffffff" fill-opacity=".35" stroke="#ffffff" stroke-opacity=".8"/>
+  <circle cx="32" cy="26" r="4.6" fill="url(#f-ink)"/>
+  <path d="M32 30v10.4c0 1.5 1.2 2.7 2.7 2.7h2.1" fill="none" stroke="url(#f-ink)" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="46" cy="16" r="3" fill="#ffffff" fill-opacity=".92"/>
+</svg>

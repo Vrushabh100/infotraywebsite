@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Infotray — inner-page continuity layer
+   --------------------------------------------------------------------------
+   Loaded after theme.css. Applies only to docs, legal, contact, download and
+   error pages: a left-side glass rail counterpart to the homepage dot rail,
+   a wrap-safe checksum box and a glass card for the 404 state.
+   ========================================================================== */
+
+/* Page hero --------------------------------------------------------------- */
+
+.page-hero__inner {
+  max-width: 940px;
+}
+
+.page-hero .breadcrumb {
+  margin-bottom: 22px;
+}
+
+.page-hero__meta {
+  margin-top: 28px;
+}
+
+/* Docs and legal rails ---------------------------------------------------- */
+
+.doc-sidebar .sidebar-title,
+.legal-sidebar .sidebar-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  letter-spacing: 0.2em;
+}
+
+.doc-sidebar .sidebar-title::after,
+.legal-sidebar .sidebar-title::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--pv-line);
+}
+
+.doc-sidebar .sidebar-nav,
+.legal-sidebar .sidebar-nav {
+  padding: 14px;
+  border-radius: 24px;
+  border-color: var(--pv-glass-line);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34));
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    0 20px 46px rgba(30, 60, 100, 0.12);
+}
+
+.doc-sidebar .sidebar-nav a,
+.legal-sidebar .sidebar-nav a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.doc-sidebar .sidebar-nav a::before,
+.legal-sidebar .sidebar-nav a::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(30, 80, 75, 0.26);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.doc-sidebar .sidebar-nav a:hover::before,
+.legal-sidebar .sidebar-nav a:hover::before,
+.doc-sidebar .sidebar-nav a.is-active::before,
+.legal-sidebar .sidebar-nav a.is-active::before {
+  background: var(--pv-teal);
+}
+
+.doc-sidebar .sidebar-nav a.is-active::before,
+.legal-sidebar .sidebar-nav a.is-active::before {
+  box-shadow: 0 0 0 3px rgba(42, 130, 121, 0.16);
+  transform: scale(1.12);
+}
+
+/* Checksums and inline commands ----------------------------------------- */
+
+.hash-box {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hash-box code {
+  flex: 1 1 340px;
+}
+
+/* 404 -------------------------------------------------------------------- */
+
+.error-page__inner {
+  width: min(720px, 100%);
+  padding: clamp(30px, 5vw, 52px) clamp(22px, 4vw, 44px);
+  border: 1px solid var(--pv-glass-line);
+  border-radius: var(--pv-radius-card);
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    var(--pv-shadow);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+}
+
+/* Responsive ------------------------------------------------------------- */
+
+@media (max-width: 980px) {
+  .doc-sidebar .sidebar-nav,
+  .legal-sidebar .sidebar-nav {
+    padding: 10px;
+    border-radius: 20px;
+  }
+
+  .doc-sidebar .sidebar-title::after,
+  .legal-sidebar .sidebar-title::after {
+    display: none;
+  }
+
+  .doc-sidebar .sidebar-nav a,
+  .legal-sidebar .sidebar-nav a {
+    padding: 7px 10px;
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-hero__orb {
+    display: none;
+  }
+
+  .hash-box code {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .error-page__inner {
+    padding: 28px 20px 32px;
+    border-radius: 26px;
+  }
+}
+
+@media print {
+  .error-page__inner {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-sidebar .sidebar-nav a::before,
+  .legal-sidebar .sidebar-nav a::before {
+    transition: none;
+  }
+}

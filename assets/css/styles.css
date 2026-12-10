@@ -1,0 +1,7 @@
+/* Infotray shared stylesheet.
+   Partials are plain CSS and require no build step. */
+@import url("base.css");
+@import url("home.css");
+@import url("pages.css");
+@import url("theme.css");
+@import url("inner.css");
