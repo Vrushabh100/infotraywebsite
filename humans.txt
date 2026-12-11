@@ -3,7 +3,7 @@ Publisher: Aiplex
 Product: Infotray
 Contact: support@aiplex.app
 Partnerships: businesspartners@aiplex.app
-Privacy: privacycincerns@aiplex.app
+Privacy: privacyconcerns@aiplex.app
 Location: India
 
 /* SITE */
