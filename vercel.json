@@ -25,12 +25,17 @@
     },
     {
       "source": "/downloads/infotray-2.1.3.zip",
-      "destination": "/downloads/infotray-2.2.1.zip",
+      "destination": "/downloads/infotray-2.2.2.zip",
       "permanent": true
     },
     {
       "source": "/downloads/infotray-2.2.0.zip",
-      "destination": "/downloads/infotray-2.2.1.zip",
+      "destination": "/downloads/infotray-2.2.2.zip",
+      "permanent": true
+    },
+    {
+      "source": "/downloads/infotray-2.2.1.zip",
+      "destination": "/downloads/infotray-2.2.2.zip",
       "permanent": true
     }
   ],
@@ -82,7 +87,7 @@
         },
         {
           "key": "Content-Disposition",
-          "value": "attachment; filename=\"infotray-2.2.1.zip\""
+          "value": "attachment; filename=\"infotray-2.2.2.zip\""
         },
         {
           "key": "Cache-Control",
