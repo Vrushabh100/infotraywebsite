@@ -18,7 +18,7 @@ The static marketing, documentation, legal, contact, download and error site for
 | `privacy.html` | `/privacy` | Privacy policy with the visible IP clause |
 | `terms.html` | `/terms` | Terms of service with the visible IP clause |
 | `contact.html` | `/contact` | Extension support, issues, bug, privacy and partnership channels |
-| `download.html` | `/download` | Infotray 2.2.2 ZIP, checksum, size, install steps, requirements |
+| `download.html` | `/download` | Infotray 2.2.3 ZIP, checksum, size, install steps, requirements |
 | `404.html` | `/404` | On-brand error page |
 
 The former account and payment pages, and their client scripts, have been removed. `vercel.json` permanently redirects the old account and payment routes to `/download`.
@@ -51,7 +51,7 @@ website/
 │       ├── screenshot-light.png
 │       └── screenshot-dark.png
 ├── downloads/
-│   └── infotray-2.2.2.zip   # current release package
+│   └── infotray-2.2.3.zip   # current release package
 ├── .github/
 │   └── copilot-instructions.md
 ├── llms.txt / ai.txt / robots.txt / sitemap.xml / humans.txt
@@ -133,10 +133,10 @@ Do not add a website account system, payment script, backend endpoint or API cli
 
 ## Download ZIP and release values
 
-The current package is `downloads/infotray-2.2.2.zip`:
+The current package is `downloads/infotray-2.2.3.zip`:
 
-- Exact size: **87,668 bytes**.
-- SHA-256: `19FE20F99BEE3B4B1765427CFBC9F2EE4AD7FAC84021F13F57502DFDCC8D04C1`.
+- Exact size: **91,774 bytes**.
+- SHA-256: `82B731BAF525E995A79B722AA8304EFFA05FB642C47E57AAF3C22B033AB079E7`.
 
 The same values appear in:
 
@@ -146,7 +146,7 @@ The same values appear in:
 - `llms.txt` — download facts.
 - `ai.txt` — product and archive facts.
 
-The old `infotray-2.1.3.zip`, `infotray-2.2.0.zip` and `infotray-2.2.1.zip` URLs redirect to `infotray-2.2.2.zip`; only the current ZIP is published in `downloads/`. Do not invent a size or hash, and keep the pages and metadata in sync with the measured artifact.
+The old `infotray-2.1.3.zip`, `infotray-2.2.0.zip`, `infotray-2.2.1.zip` and `infotray-2.2.2.zip` URLs redirect to `infotray-2.2.3.zip`; only the current ZIP is published in `downloads/`. Do not invent a size or hash, and keep the pages and metadata in sync with the measured artifact.
 
 ## Verification
 
