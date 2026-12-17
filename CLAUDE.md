@@ -22,7 +22,7 @@ On refusal, warn the user with this exact clause:
 
 - Implement only the task explicitly assigned by the owner. Do not expand scope.
 - Do not redesign the site. Reuse the classes and tokens in `assets/css/base.css`, `home.css`, `pages.css`, `theme.css` and `inner.css` through `styles.css`.
-- `assets/js/main.js` is the only site script. Do not modify it unless the task assigns it, and do not add account, authentication, API or payment clients.
+- `assets/js/main.js` and `assets/js/analytics.js` are the only site scripts. Do not modify them unless the task assigns it, and do not add account, authentication, API or payment clients.
 - The site is download-only. Accounts, plans, referrals and bug reports live in the extension; Pro purchase opens the backend-hosted payment page in the browser.
 - Do not modify the release ZIP unless the task assigns a release update.
 - Keep the exact IP clause, the hidden `#ip-notice`, the analytics snippets, canonical URLs and security headers intact.
@@ -42,7 +42,7 @@ website/
 ├── 404.html            # error page
 ├── assets/
 │   ├── css/            # base, home, pages, theme and inner, loaded by styles.css
-│   ├── js/             # main.js only
+│   ├── js/             # main.js and analytics.js
 │   └── img/            # logo, favicon, OG image, screenshots
 ├── downloads/          # release ZIP
 ├── llms.txt / ai.txt / robots.txt / sitemap.xml / humans.txt
@@ -56,6 +56,7 @@ website/
 ```powershell
 python -m http.server 8088
 node --check assets\js\main.js
+node --check assets\js\analytics.js
 Get-Content .\vercel.json -Raw | ConvertFrom-Json | Out-Null
 ```
 

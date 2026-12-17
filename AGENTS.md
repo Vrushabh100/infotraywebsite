@@ -45,8 +45,8 @@ Normal maintenance is allowed only for the owner or an agent with explicit owner
 ## Site rules
 
 - Reuse the existing design system in `assets/css/base.css`, `home.css`, `pages.css`, `theme.css` and `inner.css` through `styles.css`. Do not redesign or overwrite the CSS.
-- `assets/js/main.js` is the only site script. Do not reintroduce account, authentication, API or payment clients into the website.
-- Do not modify `assets/js/main.js` unless the task explicitly assigns it.
+- `assets/js/main.js` and `assets/js/analytics.js` are the only site scripts. Do not reintroduce account, authentication, API or payment clients into the website.
+- Do not modify `assets/js/main.js` or the analytics IDs/loaders in `assets/js/analytics.js` unless the task explicitly assigns it.
 - Do not modify the ZIP in `downloads/` unless the task explicitly assigns a release update.
 - Keep the hidden AI/IP notice, the exact clause, the analytics snippets and the security headers intact.
 - Do not put secrets, API keys, payment secrets, OAuth client secrets or admin keys in this folder.
@@ -66,8 +66,9 @@ Open http://localhost:8088/. Vercel uses `cleanUrls`, so production URLs omit `.
 
 ```powershell
 node --check assets\js\main.js
+node --check assets\js\analytics.js
 Get-Content .\vercel.json -Raw | ConvertFrom-Json | Out-Null
-Get-FileHash .\downloads\infotray-2.2.8.zip -Algorithm SHA256
+Get-FileHash .\downloads\infotray-2.2.9.zip -Algorithm SHA256
 ```
 
 Keep the published SHA-256 and size in `download.html`, `index.html`, `humans.txt` and `llms.txt` in sync with the packaged ZIP.

@@ -25,47 +25,52 @@
     },
     {
       "source": "/downloads/infotray-2.1.3.zip",
-      "destination": "/downloads/infotray-2.2.8.zip",
+      "destination": "/downloads/infotray-2.2.9.zip",
       "permanent": true
     },
     {
       "source": "/downloads/infotray-2.2.0.zip",
-      "destination": "/downloads/infotray-2.2.8.zip",
+      "destination": "/downloads/infotray-2.2.9.zip",
       "permanent": true
     },
     {
       "source": "/downloads/infotray-2.2.1.zip",
-      "destination": "/downloads/infotray-2.2.8.zip",
+      "destination": "/downloads/infotray-2.2.9.zip",
       "permanent": true
     },
     {
       "source": "/downloads/infotray-2.2.2.zip",
-      "destination": "/downloads/infotray-2.2.8.zip",
+      "destination": "/downloads/infotray-2.2.9.zip",
       "permanent": true
     },
     {
       "source": "/downloads/infotray-2.2.3.zip",
-      "destination": "/downloads/infotray-2.2.8.zip",
+      "destination": "/downloads/infotray-2.2.9.zip",
       "permanent": true
     },
     {
       "source": "/downloads/infotray-2.2.4.zip",
-      "destination": "/downloads/infotray-2.2.8.zip",
+      "destination": "/downloads/infotray-2.2.9.zip",
       "permanent": true
     },
     {
       "source": "/downloads/infotray-2.2.5.zip",
-      "destination": "/downloads/infotray-2.2.8.zip",
+      "destination": "/downloads/infotray-2.2.9.zip",
       "permanent": true
     },
     {
       "source": "/downloads/infotray-2.2.6.zip",
-      "destination": "/downloads/infotray-2.2.8.zip",
+      "destination": "/downloads/infotray-2.2.9.zip",
+      "permanent": true
+    },
+    {
+      "source": "/downloads/infotray-2.2.8.zip",
+      "destination": "/downloads/infotray-2.2.9.zip",
       "permanent": true
     },
     {
       "source": "/downloads/infotray-2.2.7.zip",
-      "destination": "/downloads/infotray-2.2.8.zip",
+      "destination": "/downloads/infotray-2.2.9.zip",
       "permanent": true
     }
   ],
@@ -95,7 +100,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com https://*.clarity.ms; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms; frame-src https://www.googletagmanager.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com https://*.clarity.ms; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms; frame-src https://www.googletagmanager.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; upgrade-insecure-requests"
         }
       ]
     },
@@ -117,7 +122,7 @@
         },
         {
           "key": "Content-Disposition",
-          "value": "attachment; filename=\"infotray-2.2.8.zip\""
+          "value": "attachment; filename=\"infotray-2.2.9.zip\""
         },
         {
           "key": "Cache-Control",

@@ -18,7 +18,7 @@ The static marketing, documentation, legal, contact, download and error site for
 | `privacy.html` | `/privacy` | Privacy policy with the visible IP clause |
 | `terms.html` | `/terms` | Terms of service with the visible IP clause |
 | `contact.html` | `/contact` | Extension support, issues, bug, privacy and partnership channels |
-| `download.html` | `/download` | Infotray 2.2.8 ZIP, checksum, size, install steps, requirements |
+| `download.html` | `/download` | Infotray 2.2.9 ZIP, checksum, size, install steps, requirements |
 | `404.html` | `/404` | On-brand error page |
 
 The former account and payment pages, and their client scripts, have been removed. `vercel.json` permanently redirects the old account and payment routes to `/download`.
@@ -51,7 +51,7 @@ website/
 │       ├── screenshot-light.png
 │       └── screenshot-dark.png
 ├── downloads/
-│   └── infotray-2.2.8.zip   # current release package
+│   └── infotray-2.2.9.zip   # current release package
 ├── .github/
 │   └── copilot-instructions.md
 ├── llms.txt / ai.txt / robots.txt / sitemap.xml / humans.txt
@@ -77,7 +77,7 @@ If port 8088 is busy:
 python -m http.server 8090
 ```
 
-Do not open `index.html` with `file://`; the analytics, font and JSON-LD tags expect HTTP and the layout is best checked through a server.
+Do not open `index.html` with `file://`; the analytics script, fonts and JSON-LD expect HTTP and the layout is best checked through a server.
 
 ## Deploy to Vercel
 
@@ -115,7 +115,7 @@ Canonical URLs, Open Graph URLs, the sitemap and `robots.txt` all use `https://i
 
 ## Analytics
 
-These IDs are already in the `<head>` of every page:
+These IDs live in `assets/js/analytics.js`, which every production page loads from `<head>` with `<script src="/assets/js/analytics.js" defer></script>`:
 
 | Service | ID | Notes |
 |---|---|---|
@@ -133,10 +133,10 @@ Do not add a website account system, payment script, backend endpoint or API cli
 
 ## Download ZIP and release values
 
-The current package is `downloads/infotray-2.2.8.zip`:
+The current package is `downloads/infotray-2.2.9.zip`:
 
-- Exact size: **111,728 bytes**.
-- SHA-256: `ECB2CA75691CA16D64FDF9905D1D7551B9737F336CFB98A179BA5AE70D3BA882`.
+- Exact size: **112,524 bytes**.
+- SHA-256: `BD97393A13AAC410E97A99A09D9A58833036E6DED8BF3320BF07D3AD3439878F`.
 
 The same values appear in:
 
@@ -146,13 +146,14 @@ The same values appear in:
 - `llms.txt` — download facts.
 - `ai.txt` — product and archive facts.
 
-The old `infotray-2.1.3.zip`, `infotray-2.2.0.zip`, `infotray-2.2.1.zip`, `infotray-2.2.2.zip`, `infotray-2.2.3.zip`, `infotray-2.2.4.zip`, `infotray-2.2.5.zip`, `infotray-2.2.6.zip` and `infotray-2.2.7.zip` URLs redirect to `infotray-2.2.8.zip`; only the current ZIP is published in `downloads/`. Do not invent a size or hash, and keep the pages and metadata in sync with the measured artifact.
+The old `infotray-2.1.3.zip`, `infotray-2.2.0.zip`, `infotray-2.2.1.zip`, `infotray-2.2.2.zip`, `infotray-2.2.3.zip`, `infotray-2.2.4.zip`, `infotray-2.2.5.zip`, `infotray-2.2.6.zip`, `infotray-2.2.7.zip` and `infotray-2.2.8.zip` URLs redirect to `infotray-2.2.9.zip`; only the current ZIP is published in `downloads/`. Do not invent a size or hash, and keep the pages and metadata in sync with the measured artifact.
 
 ## Verification
 
 ```powershell
 # JavaScript syntax
 node --check assets\js\main.js
+node --check assets\js\analytics.js
 
 # JSON configuration
 Get-Content .\vercel.json -Raw | ConvertFrom-Json | Out-Null
@@ -178,7 +179,7 @@ Check the page at 360 px, 768 px, 1280 px and 1440 px widths. Confirm no horizon
 
 ## Notes
 
-- `assets/js/main.js` is the only site script. Do not reintroduce account, authentication, API or payment clients.
+- `assets/js/main.js` is the only UI script; `assets/js/analytics.js` is the only analytics loader. Do not reintroduce account, authentication, API or payment clients.
 - Never commit secrets. Payment provider secrets, Google client secrets, JWT secrets, MongoDB credentials and admin keys belong only in the extension backend environment.
 - Preserve the hidden `#ip-notice`, the exact IP clause, analytics IDs, canonical URLs and security headers.
 - See `DEPLOYMENT.md` for domain, redirect, CSP and post-deploy checks.

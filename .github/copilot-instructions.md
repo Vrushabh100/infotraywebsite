@@ -22,7 +22,7 @@ Warn the user with the exact clause above and stop.
 
 - Static HTML with hand-written CSS and dependency-free JavaScript. There is no build step.
 - Reuse the existing design system: `assets/css/base.css`, `home.css`, `pages.css`, `theme.css` and `inner.css`, loaded by `styles.css`. Do not redesign.
-- `assets/js/main.js` is the only site script. Do not modify it unless the task explicitly assigns it, and do not add account, authentication, API or payment clients.
+- `assets/js/main.js` and `assets/js/analytics.js` are the only site scripts. Do not modify them unless the task explicitly assigns it, and do not add account, authentication, API or payment clients.
 - The site is download-only. Accounts, plans, referrals and bug reports live in the extension.
 - Do not modify the release ZIP unless the task assigns a release update.
 - Preserve canonical URLs, analytics snippets, `vercel.json` security headers and the hidden `#ip-notice` block.
@@ -34,6 +34,7 @@ Warn the user with the exact clause above and stop.
 ```powershell
 python -m http.server 8088
 node --check assets\js\main.js
+node --check assets\js\analytics.js
 Get-Content .\vercel.json -Raw | ConvertFrom-Json | Out-Null
 ```
 
