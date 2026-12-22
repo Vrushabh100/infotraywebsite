@@ -1,6 +1,8 @@
-/* Infotray — original Canvas2D glass-ribbon flow.
-   Light hero palette: pale mint, teal, ice and peach.
-   Dark deck palette: cyan, amber and violet.
+/* Infotray — original Canvas2D chrome-ribbon flow.
+   Dark hero/deck palette: silver, steel and white ribbons with subtle
+   iridescent cyan/amber/violet edges, composited with screen.
+   Light manifesto palette: silver/chrome/white ribbons with a subtle
+   rainbow edge, composited source-over on off-white.
    DPR capped at 1.5. Pauses offscreen and when the tab is hidden.
    Reduced motion renders one static composition. No pointer tracking. */
 (function () {
@@ -23,35 +25,49 @@
     light: {
       composite: 'source-over',
       ribbonCount: 7,
-      alpha: 0.35,
-      sheen: 0.44,
-      edge: 0.34,
-      bubbleAlpha: 0.26,
+      widthScale: 1.3,
+      alpha: 0.46,
+      sheen: 0.72,
+      edge: 0.58,
+      bubbleAlpha: 0.2,
       seed: 20261217,
       palette: [
-        [154, 228, 212],
-        [84, 180, 170],
-        [184, 225, 241],
-        [255, 192, 171],
-        [114, 202, 190],
-        [223, 244, 238]
+        [166, 174, 190],
+        [112, 120, 138],
+        [216, 221, 230],
+        [246, 247, 250],
+        [80, 88, 104],
+        [188, 196, 210]
+      ],
+      iridescence: [
+        [255, 156, 124],
+        [128, 208, 255],
+        [188, 156, 255],
+        [255, 214, 142]
       ]
     },
     dark: {
       composite: 'screen',
       ribbonCount: 6,
-      alpha: 0.3,
-      sheen: 0.2,
-      edge: 0.36,
-      bubbleAlpha: 0.24,
+      widthScale: 1.18,
+      alpha: 0.4,
+      sheen: 0.38,
+      edge: 0.52,
+      bubbleAlpha: 0.16,
       seed: 2292026,
       palette: [
-        [72, 218, 234],
-        [255, 184, 80],
-        [158, 124, 255],
-        [86, 231, 218],
-        [255, 146, 118],
-        [120, 158, 255]
+        [236, 240, 248],
+        [160, 168, 184],
+        [250, 250, 252],
+        [112, 120, 136],
+        [190, 198, 212],
+        [84, 90, 104]
+      ],
+      iridescence: [
+        [110, 214, 255],
+        [255, 190, 116],
+        [178, 144, 255],
+        [120, 232, 222]
       ]
     }
   };
@@ -115,7 +131,7 @@
         phase2: random() * TWO_PI,
         speed1: (0.18 + random() * 0.22) * directionA,
         speed2: (0.15 + random() * 0.2) * directionB,
-        width: 0.1 + random() * 0.14,
+        width: (0.1 + random() * 0.14) * (settings.widthScale || 1),
         widthFreq: 0.65 + random() * 0.95,
         widthPhase: random() * TWO_PI,
         widthSpeed: (0.28 + random() * 0.28) * 0.5,
@@ -329,8 +345,35 @@
     ctx.closePath();
     ctx.fill();
 
-    var rimColor = mix(c1, [255, 255, 255], 0.68);
-    ctx.strokeStyle = rgba(rimColor, ribbon.edgeAlpha);
+    var irid = settings.iridescence;
+    if (irid && irid.length) {
+      var edgeGradient = ctx.createLinearGradient(0, height * 0.08, width, height * 0.92);
+      var stops = 6;
+      var edgeBoost = inst.theme === 'dark' ? 0.68 : 0.56;
+      for (var s = 0; s < stops; s += 1) {
+        var edgeColor = irid[(ribbon.c0 + s) % irid.length];
+        var edgeT = s / (stops - 1);
+        var edgeFade = edgeT === 0 || edgeT === 1 ? 0.28 : 0.72 + 0.28 * Math.sin(edgeT * Math.PI);
+        edgeGradient.addColorStop(edgeT, rgba(edgeColor, ribbon.edgeAlpha * edgeBoost * edgeFade));
+      }
+      ctx.strokeStyle = edgeGradient;
+    } else {
+      var rimColor = mix(c1, [255, 255, 255], 0.68);
+      ctx.strokeStyle = rgba(rimColor, ribbon.edgeAlpha);
+    }
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(ax[0], ay[0]);
+    for (i = 1; i <= SAMPLES; i += 1) ctx.lineTo(ax[i], ay[i]);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(bx[0], by[0]);
+    for (i = 1; i <= SAMPLES; i += 1) ctx.lineTo(bx[i], by[i]);
+    ctx.stroke();
+
+    var rimX = mix(c1, [255, 255, 255], 0.7);
+    ctx.strokeStyle = rgba(rimX, ribbon.edgeAlpha * 0.55);
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(ax[0], ay[0]);
