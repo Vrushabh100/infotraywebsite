@@ -258,17 +258,18 @@
 
   /* Signal Deck ----------------------------------------------------------- */
 
-  var NEXT_X = 160;
+  var NEXT_X = 200;
   var NEXT_Y = 30;
-  var NEXT_SCALE = 0.72;
-  var NEXT_OPACITY = 0.94;
-  var THIRD_X = 260;
+  var NEXT_SCALE = 0.8;
+  var NEXT_OPACITY = 0.58;
+  var THIRD_X = 310;
   var THIRD_Y = 52;
-  var THIRD_SCALE = 0.56;
-  var THIRD_OPACITY = 0.22;
-  var PRIOR_X = -140;
-  var PRIOR_Y = -18;
-  var PRIOR_SCALE = 1.15;
+  var THIRD_SCALE = 0.66;
+  var THIRD_OPACITY = 0.26;
+  var PRIOR_X = -220;
+  var PRIOR_Y = 10;
+  var PRIOR_SCALE = 0.9;
+  var PRIOR_EXIT = 0.6;
 
   function pad2(number) {
     return number < 10 ? '0' + number : String(number);
@@ -296,20 +297,22 @@
         card.style.transform = '';
         card.style.opacity = '';
         card.style.zIndex = '';
+        card.classList.remove('is-current', 'is-next');
       });
     };
 
-    var getCardState = function (d) {
+    var SWITCH_OPACITY = 0.9;
+
+    var cardPosition = function (d) {
       if (d >= 3) {
-        return { x: THIRD_X + 70, y: THIRD_Y + 18, scale: 0.42, opacity: 0 };
+        return { x: THIRD_X + 70, y: THIRD_Y + 18, scale: 0.5 };
       }
       if (d >= 2) {
         var t3 = d - 2;
         return {
           x: lerp(THIRD_X, THIRD_X + 70, t3),
           y: lerp(THIRD_Y, THIRD_Y + 18, t3),
-          scale: lerp(THIRD_SCALE, 0.42, t3),
-          opacity: lerp(THIRD_OPACITY, 0, t3)
+          scale: lerp(THIRD_SCALE, 0.5, t3)
         };
       }
       if (d >= 1) {
@@ -317,25 +320,39 @@
         return {
           x: lerp(NEXT_X, THIRD_X, t2),
           y: lerp(NEXT_Y, THIRD_Y, t2),
-          scale: lerp(NEXT_SCALE, THIRD_SCALE, t2),
-          opacity: lerp(NEXT_OPACITY, THIRD_OPACITY, t2)
+          scale: lerp(NEXT_SCALE, THIRD_SCALE, t2)
         };
       }
       if (d >= 0) {
         return {
           x: lerp(0, NEXT_X, d),
           y: lerp(0, NEXT_Y, d),
-          scale: lerp(1, NEXT_SCALE, d),
-          opacity: lerp(1, NEXT_OPACITY, d)
+          scale: lerp(1, NEXT_SCALE, d)
         };
       }
-      var exit = Math.min(1, -d);
+      var exit = Math.min(1, -d / PRIOR_EXIT);
+      var motion = exit * exit;
       return {
-        x: lerp(0, PRIOR_X, exit),
-        y: lerp(0, PRIOR_Y, exit),
-        scale: lerp(1, PRIOR_SCALE, exit),
-        opacity: lerp(1, 0, exit)
+        x: lerp(0, PRIOR_X, motion),
+        y: lerp(0, PRIOR_Y, motion),
+        scale: lerp(1, PRIOR_SCALE, motion)
       };
+    };
+
+    var cardOpacity = function (d, offset) {
+      if (offset === 0) {
+        var away = Math.min(1, Math.abs(d) / 0.5);
+        return 1 - (1 - SWITCH_OPACITY) * away * away;
+      }
+      if (offset > 0) {
+        if (d >= 3) return 0;
+        if (d >= 2) return lerp(THIRD_OPACITY, 0, d - 2);
+        if (d >= 1) return lerp(NEXT_OPACITY, THIRD_OPACITY, d - 1);
+        var near = clamp((d - 0.5) / 0.5, 0, 1);
+        return lerp(SWITCH_OPACITY, NEXT_OPACITY, near);
+      }
+      var exit = Math.min(1, -d / PRIOR_EXIT);
+      return 1 - exit;
     };
 
     var update = function () {
@@ -347,8 +364,6 @@
       var progress = clamp(-rect.top / distance, 0, 1);
       var active = progress * (count - 1);
       var nearest = Math.round(active);
-      var floorActive = Math.floor(active + 0.0001);
-      if (floorActive > count - 1) floorActive = count - 1;
 
       section.style.setProperty('--rd-deck-progress', progress.toFixed(4));
       section.dataset.deckScroll = progress.toFixed(4);
@@ -362,11 +377,22 @@
       if (railFill) railFill.style.width = (progress * 100).toFixed(2) + '%';
 
       cards.forEach(function (card, index) {
-        var state = getCardState(index - active);
+        var d = index - active;
+        var offset = index - nearest;
+        var depth = Math.abs(offset);
+        var position = cardPosition(d);
+        var opacity = cardOpacity(d, offset);
+        var zIndex;
+        if (offset === 0) zIndex = 30;
+        else if (offset > 0) zIndex = 30 - Math.min(10, depth);
+        else zIndex = 27 - Math.min(10, depth);
+
         card.style.transform =
-          'translate3d(calc(-50% + ' + state.x.toFixed(2) + 'px), calc(-50% + ' + state.y.toFixed(2) + 'px), 0) scale(' + state.scale.toFixed(4) + ')';
-        card.style.opacity = state.opacity.toFixed(3);
-        card.style.zIndex = String(30 + (floorActive - index));
+          'translate3d(calc(-50% + ' + position.x.toFixed(2) + 'px), calc(-50% + ' + position.y.toFixed(2) + 'px), 0) scale(' + position.scale.toFixed(4) + ')';
+        card.style.opacity = opacity.toFixed(3);
+        card.style.zIndex = String(zIndex);
+        card.classList.toggle('is-current', offset === 0);
+        card.classList.toggle('is-next', offset === 1);
       });
     };
 
