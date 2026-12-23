@@ -1,0 +1,506 @@
+/* ==========================================================================
+   Infotray — preview-only single-band glass/rainbow hero
+   --------------------------------------------------------------------------
+   Standalone stylesheet for preview-single-band.html. Mirrors the Cypher
+   hero typography (Inter, near-black, white headline) without importing or
+   modifying the live site's stylesheets. Own bp-* tokens and selectors only.
+   ========================================================================== */
+
+:root {
+  --bp-black: #0b0b0c;
+  --bp-text: #f5f5f7;
+  --bp-gray: #a6a6ad;
+  --bp-gray-2: #8b8b93;
+  --bp-line: rgba(255, 255, 255, 0.14);
+  --bp-font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bp-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  background: var(--bp-black);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body.bp-page {
+  min-height: 100%;
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--bp-black);
+  color: var(--bp-text);
+  font-family: var(--bp-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.bp-main {
+  position: relative;
+  background: var(--bp-black);
+  color: var(--bp-text);
+}
+
+.bp-main a:focus-visible {
+  outline: 2px solid #f5f5f7;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.bp-main ::selection {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+/* Hero shell -------------------------------------------------------------- */
+
+.bp-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(140px, 18vh, 184px) 24px clamp(88px, 11vh, 108px);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bp-black);
+  color: var(--bp-text);
+  text-align: center;
+}
+
+.bp-hero__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.97;
+  pointer-events: none;
+}
+
+/* No-JS / no-WebGL / no-Canvas2D single-ribbon CSS fallback --------------- */
+
+.bp-hero__cssband {
+  position: absolute;
+  top: 50%;
+  left: -18%;
+  z-index: 0;
+  width: 136%;
+  height: clamp(170px, 31vh, 300px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) rotate(-7deg);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(160, 205, 255, 0.08) 11%,
+      rgba(236, 246, 255, 0.22) 20%,
+      rgba(128, 170, 226, 0.10) 31%,
+      rgba(18, 22, 34, 0.06) 46%,
+      rgba(255, 255, 255, 0.16) 61%,
+      rgba(132, 174, 226, 0.08) 73%,
+      rgba(244, 248, 255, 0.24) 84%,
+      rgba(188, 160, 255, 0.12) 93%,
+      rgba(255, 255, 255, 0) 100%
+    );
+  border-radius: 999px;
+  filter: blur(0.4px);
+}
+
+.bp-hero__cssband::before,
+.bp-hero__cssband::after {
+  content: "";
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(110, 222, 255, 0) 0%,
+    rgba(110, 222, 255, 0.72) 14%,
+    rgba(132, 244, 186, 0.72) 30%,
+    rgba(255, 204, 128, 0.74) 48%,
+    rgba(255, 140, 194, 0.72) 66%,
+    rgba(176, 152, 255, 0.72) 82%,
+    rgba(110, 222, 255, 0.68) 94%,
+    rgba(110, 222, 255, 0) 100%
+  );
+}
+
+.bp-hero__cssband::before {
+  top: 5%;
+  box-shadow: 0 0 18px rgba(176, 214, 255, 0.28);
+}
+
+.bp-hero__cssband::after {
+  bottom: 5%;
+  opacity: 0.85;
+  box-shadow: 0 0 22px rgba(206, 180, 255, 0.26);
+}
+
+html.bp-nojs .bp-hero__cssband,
+html.bp-engine-css .bp-hero__cssband {
+  opacity: 0.92;
+}
+
+.bp-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 54% 48% at 50% 47%,
+      rgba(11, 11, 12, 0.82) 0%,
+      rgba(11, 11, 12, 0.56) 44%,
+      rgba(11, 11, 12, 0.12) 76%,
+      rgba(11, 11, 12, 0.28) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(11, 11, 12, 0.7) 0%,
+      rgba(11, 11, 12, 0.16) 20%,
+      rgba(11, 11, 12, 0) 66%,
+      rgba(11, 11, 12, 0.74) 100%
+    );
+}
+
+/* Preview badge + Main site link ----------------------------------------- */
+
+.bp-top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 22px 28px;
+}
+
+.bp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 8px 13px 8px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+  background: rgba(14, 14, 19, 0.54);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(14px) saturate(130%);
+  color: rgba(245, 245, 247, 0.8);
+  font-family: var(--bp-mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bp-badge__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6ee7ff 0%, #8df7b8 34%, #ffc97a 62%, #ff8cc0 82%, #b39aff 100%);
+  box-shadow: 0 0 10px rgba(142, 204, 255, 0.65);
+}
+
+.bp-top__link {
+  display: inline-block;
+  padding: 6px 2px;
+  color: rgba(245, 245, 247, 0.74);
+  font-family: var(--bp-font);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.bp-top__link span {
+  display: inline-block;
+  margin-left: 2px;
+  font-size: 0.86em;
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+
+.bp-top__link:hover {
+  color: #fff;
+}
+
+.bp-top__link:hover span {
+  transform: translate(2px, -2px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bp-badge {
+    background: rgba(14, 14, 19, 0.86);
+  }
+}
+
+/* Hero typography --------------------------------------------------------- */
+
+.bp-hero__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(1100px, 100%);
+  margin-inline: auto;
+}
+
+.bp-hero__label {
+  margin: 0;
+  font-family: var(--bp-font);
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--bp-gray);
+}
+
+.bp-hero__label strong {
+  margin-left: 0.35em;
+  color: #fff;
+  font-weight: 600;
+}
+
+.bp-hero__rule {
+  display: block;
+  width: 56px;
+  height: 1px;
+  margin: 20px 0 28px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.bp-hero__title {
+  margin: 0;
+  font-family: var(--bp-font);
+  font-size: clamp(2.75rem, 7.4vw, 6.1rem);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.bp-hero__body {
+  max-width: 52ch;
+  margin: 28px auto 0;
+  font-family: var(--bp-font);
+  font-size: clamp(0.96rem, 1.2vw, 1.06rem);
+  line-height: 1.65;
+  letter-spacing: -0.005em;
+  color: var(--bp-gray);
+  text-wrap: pretty;
+}
+
+.bp-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 36px;
+  margin-top: 36px;
+}
+
+.bp-link {
+  display: inline-block;
+  padding-bottom: 2px;
+  color: var(--bp-text);
+  font-family: var(--bp-font);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.42em;
+  text-decoration-color: rgba(255, 255, 255, 0.42);
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.bp-link:hover {
+  color: #fff;
+  text-decoration-color: #fff;
+}
+
+.bp-hero__meta {
+  position: absolute;
+  right: 0;
+  bottom: 26px;
+  left: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 0 24px;
+  font-family: var(--bp-mono);
+  font-size: 0.62rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  .bp-top {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 16px 0;
+  }
+
+  .bp-hero {
+    padding: 128px 20px 86px;
+  }
+
+  .bp-hero__title {
+    font-size: clamp(2.5rem, 12.6vw, 3.4rem);
+  }
+
+  .bp-hero__body {
+    max-width: 36ch;
+    margin-top: 24px;
+    font-size: 0.96rem;
+    line-height: 1.62;
+  }
+
+  .bp-hero__actions {
+    gap: 12px 30px;
+    margin-top: 30px;
+  }
+
+  .bp-hero__meta {
+    bottom: 20px;
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+  }
+
+  .bp-hero__scrim {
+    background:
+      radial-gradient(
+        ellipse 84% 42% at 50% 48%,
+        rgba(11, 11, 12, 0.84) 0%,
+        rgba(11, 11, 12, 0.58) 46%,
+        rgba(11, 11, 12, 0.12) 80%,
+        rgba(11, 11, 12, 0.3) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(11, 11, 12, 0.74) 0%,
+        rgba(11, 11, 12, 0.18) 22%,
+        rgba(11, 11, 12, 0) 64%,
+        rgba(11, 11, 12, 0.78) 100%
+      );
+  }
+
+  .bp-hero__cssband {
+    left: -28%;
+    width: 156%;
+    height: clamp(150px, 26vh, 230px);
+    transform: translateY(-50%) rotate(-5deg);
+  }
+}
+
+@media (max-width: 400px) {
+  .bp-badge {
+    gap: 7px;
+    padding: 7px 10px 7px 9px;
+    font-size: 0.51rem;
+    letter-spacing: 0.1em;
+  }
+
+  .bp-top__link {
+    padding: 2px 2px;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-height: 640px) {
+  .bp-hero {
+    padding-top: 118px;
+    padding-bottom: 72px;
+  }
+
+  .bp-hero__rule {
+    margin: 14px 0 20px;
+  }
+
+  .bp-hero__body {
+    margin-top: 20px;
+  }
+
+  .bp-hero__actions {
+    margin-top: 24px;
+  }
+
+  .bp-hero__meta {
+    bottom: 12px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .bp-top {
+    padding: 14px 22px;
+  }
+
+  .bp-hero {
+    padding-top: 74px;
+    padding-bottom: 46px;
+  }
+
+  .bp-hero__rule {
+    margin: 10px 0 14px;
+  }
+
+  .bp-hero__title {
+    font-size: clamp(2.1rem, 8vh, 3rem);
+  }
+
+  .bp-hero__body {
+    max-width: 64ch;
+    margin-top: 12px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .bp-hero__actions {
+    margin-top: 14px;
+  }
+
+  .bp-hero__meta {
+    bottom: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-top__link,
+  .bp-top__link span,
+  .bp-link {
+    transition: none;
+  }
+}
