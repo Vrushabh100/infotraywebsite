@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Infotray — v5 twisted-glass ribbon overlay + hero word (v1.4.0)
+   --------------------------------------------------------------------------
+   Loaded via styles.css after redesign.css and before cypher.css.
+   The fixed overlay canvas sits above all main sections but below the shared
+   navbar (z-index 1200) and footer (raised only by stacking z-index here, so
+   the footer looks unchanged). It never receives pointer events, so clicks,
+   links and text selection pass through to the page. The hero word canvas
+   sits inside .cy-hero behind the hero text.
+   ========================================================================== */
+
+.site-footer {
+  z-index: 80;
+}
+
+.site-strip-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+}
+
+.site-strip-overlay.site-strip-overlay--fallback {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0) 31%,
+      rgba(255, 255, 255, 0.1) 34%,
+      rgba(255, 255, 255, 0.55) 36.8%,
+      rgba(255, 51, 102, 0.82) 38.2%,
+      rgba(255, 204, 0, 0.82) 39.4%,
+      rgba(51, 255, 153, 0.82) 40.6%,
+      rgba(51, 153, 255, 0.82) 41.8%,
+      rgba(170, 68, 255, 0.82) 43.2%,
+      rgba(255, 255, 255, 0.5) 45%,
+      rgba(255, 255, 255, 0.08) 48%,
+      rgba(255, 255, 255, 0) 54%,
+      rgba(255, 255, 255, 0) 100%
+    );
+  filter: blur(5px) saturate(1.25);
+  opacity: 0.72;
+}
+
+.cy-hero__word {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+}
+
+.cy-hero__word.cy-hero__word--fallback {
+  display: none;
+}
+
+.cy-hero.has-word-fallback::before {
+  content: "INFOTRAY";
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  z-index: 0;
+  display: block;
+  max-width: 94%;
+  transform: translate(-50%, -50%);
+  font-family: system-ui, sans-serif;
+  font-size: clamp(3.5rem, 18vw, 17rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: rgba(245, 245, 250, 0.18);
+  pointer-events: none;
+}
+
+html[data-theme="light"] .cy-hero.has-word-fallback::before {
+  color: rgba(11, 11, 12, 0.16);
+}
