@@ -1,0 +1,1119 @@
+/* ==========================================================================
+   Infotray — Light / dark site theme (v1.4.0)
+   --------------------------------------------------------------------------
+   Loaded after styles.css. Default is the existing dark Cypher look.
+   Light theme overrides the Cypher tokens and hardcoded dark values with a
+   warm paper palette. The shared light navbar and dark .site-footer are not
+   restyled here; the footer keeps its existing appearance in both themes.
+   ========================================================================== */
+
+/* Theme tokens ------------------------------------------------------------ */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --cy-black: #f2f0e9;
+  --cy-black-2: #e9e5dc;
+  --cy-panel: #fffdf8;
+  --cy-panel-2: #f7f4ed;
+  --cy-paper: #f2f0e9;
+  --cy-ink: #0b0b0c;
+  --cy-text: #141418;
+  --cy-gray: #505057;
+  --cy-gray-2: #5f5f67;
+  --cy-gray-dark: #4f4f56;
+  --cy-line: rgba(11, 11, 12, 0.16);
+  --cy-line-soft: rgba(11, 11, 12, 0.1);
+  --cy-line-dark: rgba(11, 11, 12, 0.18);
+  --cy-link-line: rgba(11, 11, 12, 0.45);
+  --cy-link-hover: #0b0b0c;
+  scrollbar-color: rgba(11, 11, 12, 0.28) transparent;
+}
+
+/* Theme toggle (shared light navbar in both themes) ----------------------- */
+
+.theme-toggle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(12, 24, 27, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.56);
+  color: #0c1619;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-toggle:hover {
+  border-color: rgba(12, 24, 27, 0.32);
+  background: #fffdf8;
+  color: #0b5b55;
+  transform: translateY(-1px);
+}
+
+.theme-toggle:active {
+  transform: translateY(0);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid #0b5b55;
+  outline-offset: 3px;
+}
+
+.theme-toggle svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.theme-toggle .theme-toggle__icon {
+  display: none !important;
+}
+
+html:not([data-theme="light"]) .theme-toggle .theme-toggle__icon--sun,
+html[data-theme="light"] .theme-toggle .theme-toggle__icon--moon {
+  display: block !important;
+}
+
+@media (max-width: 980px) {
+  .nav-actions {
+    display: flex;
+    margin-left: auto;
+  }
+
+  .nav-actions .nav-download {
+    display: none;
+  }
+
+  .site-header .nav-toggle {
+    margin-left: 0;
+  }
+
+  html[data-theme="light"] .mobile-drawer {
+    background:
+      radial-gradient(520px 420px at 90% 8%, rgba(184, 239, 225, 0.3), transparent 62%),
+      radial-gradient(460px 380px at 4% 96%, rgba(255, 154, 125, 0.16), transparent 60%),
+      var(--rd-paper, #f4f0e8);
+    color: #0c1619;
+  }
+
+  html[data-theme="light"] .mobile-drawer__links {
+    border-bottom-color: rgba(12, 24, 27, 0.14);
+  }
+
+  html[data-theme="light"] .mobile-drawer__links a {
+    border-bottom-color: rgba(12, 24, 27, 0.12);
+    color: #0c1619;
+  }
+
+  html[data-theme="light"] .mobile-drawer__links a:hover,
+  html[data-theme="light"] .mobile-drawer__links a:focus-visible {
+    color: #0b5b55;
+  }
+
+  html[data-theme="light"] .mobile-drawer__links a:focus-visible {
+    outline-color: #0b5b55;
+  }
+
+  html[data-theme="light"] .mobile-drawer__links a::after {
+    color: #a8432c;
+  }
+
+  html[data-theme="light"] .mobile-drawer__actions .btn {
+    background: #0c1619;
+    color: #fffdf8;
+    box-shadow: 0 12px 26px rgba(12, 24, 27, 0.14);
+  }
+
+  html[data-theme="light"] .mobile-drawer__actions .btn:hover {
+    background: #0b5b55;
+    color: #fff;
+  }
+
+  html[data-theme="light"] body.rd-menu-open .brand__word {
+    color: #0c1619;
+  }
+
+  html[data-theme="light"] body.rd-menu-open .nav-toggle {
+    border-color: rgba(12, 24, 27, 0.2);
+    background: rgba(255, 253, 248, 0.6);
+    color: #0c1619;
+  }
+}
+
+/* ==========================================================================
+   DARK THEME (default) — remove the off-white manifesto and white Pro panel
+   ========================================================================== */
+
+html:not([data-theme="light"]) .pv-main .cy-manifesto {
+  background:
+    radial-gradient(ellipse 58% 74% at 82% 48%, rgba(255, 255, 255, 0.06), transparent 64%),
+    var(--cy-black);
+  color: var(--cy-text);
+}
+
+html:not([data-theme="light"]) body:not(.pv-page) .breadcrumb span {
+  opacity: 0.88;
+}
+
+html:not([data-theme="light"]) .rd-deck.is-deck-ready .rd-deck-card__index {
+  color: rgba(255, 255, 255, 0.52);
+}
+
+html:not([data-theme="light"]) .cy-manifesto__flow {
+  opacity: 0;
+}
+
+html:not([data-theme="light"]) .cy-manifesto__scrim {
+  background: linear-gradient(90deg, rgba(11, 11, 12, 0.5) 0%, rgba(11, 11, 12, 0.18) 46%, rgba(11, 11, 12, 0) 78%);
+}
+
+html:not([data-theme="light"]) .pv-main .cy-manifesto__label {
+  color: var(--cy-gray);
+}
+
+html:not([data-theme="light"]) .cy-manifesto__label::after {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+html:not([data-theme="light"]) .pv-main .cy-manifesto__title {
+  color: #fff;
+}
+
+html:not([data-theme="light"]) .pv-main .cy-manifesto__body {
+  color: var(--cy-gray);
+}
+
+html:not([data-theme="light"]) .pv-main .cy-manifesto__cta {
+  color: #f5f5f7;
+  text-decoration-color: rgba(255, 255, 255, 0.55);
+}
+
+html:not([data-theme="light"]) .pv-main .cy-manifesto__cta:hover {
+  color: #fff;
+  text-decoration-color: #fff;
+}
+
+html:not([data-theme="light"]) .cy-manifesto :focus-visible {
+  outline-color: #f5f5f7;
+}
+
+html:not([data-theme="light"]) .cy-manifesto ::selection {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+html:not([data-theme="light"]) .pv-main .pv-plan--pro {
+  border-left-color: var(--cy-line);
+  background: var(--cy-panel);
+  color: var(--cy-text);
+}
+
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-plan__head {
+  border-bottom-color: var(--cy-line);
+}
+
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-plan__name,
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-plan__amount {
+  color: #fff;
+}
+
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-plan__badge {
+  color: var(--cy-gray-2);
+}
+
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-plan__term,
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-plan__desc {
+  color: var(--cy-gray);
+}
+
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-plan__list {
+  border-color: var(--cy-line);
+}
+
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-plan__list li {
+  border-top-color: rgba(255, 255, 255, 0.09);
+  color: #d2d2d8;
+}
+
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-btn,
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-btn--dark {
+  color: #f5f5f7;
+}
+
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-btn:hover,
+html:not([data-theme="light"]) .pv-main .pv-plan--pro .pv-btn--dark:hover {
+  color: #fff;
+}
+
+html:not([data-theme="light"]) .pv-main .pv-plan--pro a:focus-visible {
+  outline-color: #f5f5f7;
+}
+
+@media (max-width: 980px) {
+  html:not([data-theme="light"]) .pv-main .pv-plan--pro {
+    border-top-color: var(--cy-line);
+  }
+}
+
+/* ==========================================================================
+   LIGHT THEME — shared base, homepage, inner pages
+   ========================================================================== */
+
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] body.pv-page,
+html[data-theme="light"] .pv-page {
+  background-color: var(--cy-black);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .pv-main {
+  background: var(--cy-black);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .pv-main a:focus-visible,
+html[data-theme="light"] .pv-main button:focus-visible,
+html[data-theme="light"] body:not(.pv-page) main a:focus-visible,
+html[data-theme="light"] body:not(.pv-page) main button:focus-visible {
+  outline-color: var(--cy-ink);
+}
+
+html[data-theme="light"] .pv-main ::selection,
+html[data-theme="light"] body:not(.pv-page) ::selection {
+  background: rgba(11, 11, 12, 0.16);
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .cy-link {
+  color: var(--cy-text);
+  text-decoration-color: var(--cy-link-line);
+}
+
+html[data-theme="light"] .cy-link:hover {
+  color: var(--cy-link-hover);
+  text-decoration-color: var(--cy-link-hover);
+}
+
+/* Homepage hero ----------------------------------------------------------- */
+
+html[data-theme="light"] .pv-main .cy-hero {
+  background:
+    radial-gradient(ellipse 68% 58% at 76% 20%, rgba(184, 239, 225, 0.34), transparent 64%),
+    radial-gradient(ellipse 54% 52% at 10% 86%, rgba(255, 212, 196, 0.28), transparent 66%),
+    var(--cy-black);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .cy-hero__flow {
+  opacity: 0;
+}
+
+html[data-theme="light"] .cy-hero__scrim {
+  background: none;
+}
+
+html[data-theme="light"] .pv-main .cy-hero__label {
+  color: var(--cy-gray);
+}
+
+html[data-theme="light"] .pv-main .cy-hero__label strong {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .cy-hero__rule {
+  background: rgba(11, 11, 12, 0.32);
+}
+
+html[data-theme="light"] .pv-main .cy-hero__title {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .pv-main .cy-hero__body {
+  color: var(--cy-gray);
+}
+
+html[data-theme="light"] .pv-main .cy-hero__meta {
+  color: var(--cy-gray-2);
+}
+
+/* Signal Deck ------------------------------------------------------------- */
+
+html[data-theme="light"] .pv-features.rd-deck {
+  background: var(--cy-black);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .rd-deck__frame {
+  border-color: var(--cy-line);
+  background:
+    radial-gradient(ellipse 72% 64% at 50% 52%, #fffdf8 0%, #f8f5ee 58%, #f1ede4 100%);
+  box-shadow: 0 24px 64px rgba(12, 24, 27, 0.07);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .rd-deck__flow {
+  opacity: 0;
+}
+
+html[data-theme="light"] .rd-deck__scrim {
+  background: none;
+}
+
+html[data-theme="light"] .rd-deck__eyebrow {
+  color: var(--cy-gray);
+}
+
+html[data-theme="light"] .rd-deck__eyebrow::before {
+  background: rgba(11, 11, 12, 0.32);
+}
+
+html[data-theme="light"] .pv-main .rd-deck__title {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .rd-deck__title strong {
+  color: inherit;
+}
+
+html[data-theme="light"] .rd-deck__counter {
+  color: var(--cy-gray-2);
+}
+
+html[data-theme="light"] .rd-deck__counter [data-deck-current] {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .rd-deck-card {
+  border-color: rgba(11, 11, 12, 0.16);
+  background: var(--cy-panel);
+  box-shadow: 0 16px 38px rgba(12, 24, 27, 0.06);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .rd-deck-card__label,
+html[data-theme="light"] .rd-deck.is-deck-ready .rd-deck-card__label {
+  color: var(--cy-gray-2);
+}
+
+html[data-theme="light"] .rd-deck-card__index,
+html[data-theme="light"] .rd-deck.is-deck-ready .rd-deck-card__index {
+  color: rgba(11, 11, 12, 0.64);
+}
+
+html[data-theme="light"] .pv-main .rd-deck-card h3,
+html[data-theme="light"] .pv-main .rd-deck.is-deck-ready .rd-deck-card h3 {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .rd-deck-card__rule,
+html[data-theme="light"] .rd-deck.is-deck-ready .rd-deck-card__rule {
+  background: linear-gradient(90deg, rgba(11, 11, 12, 0.3), rgba(11, 11, 12, 0.1) 62%, transparent);
+}
+
+html[data-theme="light"] .rd-deck-card p,
+html[data-theme="light"] .rd-deck.is-deck-ready .rd-deck-card p {
+  color: var(--cy-gray);
+}
+
+html[data-theme="light"] .rd-deck.is-deck-ready .rd-deck-card {
+  border-color: rgba(11, 11, 12, 0.16);
+  background: var(--cy-panel);
+  box-shadow:
+    0 24px 60px rgba(12, 24, 27, 0.11),
+    0 6px 18px rgba(12, 24, 27, 0.05);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .rd-deck.is-deck-ready .rd-deck-card.is-current {
+  border-color: rgba(11, 11, 12, 0.26);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 32%),
+    var(--cy-panel);
+}
+
+html[data-theme="light"] .rd-deck.is-deck-ready .rd-deck-card.is-next {
+  border-color: rgba(11, 11, 12, 0.12);
+  background: #f7f4ed;
+  box-shadow: 0 14px 36px rgba(12, 24, 27, 0.08);
+}
+
+html[data-theme="light"] .rd-deck__rail::before {
+  background: rgba(11, 11, 12, 0.16);
+}
+
+html[data-theme="light"] .rd-deck__rail-fill {
+  background: var(--cy-ink);
+}
+
+html[data-theme="light"] .rd-deck__tick {
+  color: rgba(11, 11, 12, 0.48);
+}
+
+html[data-theme="light"] .rd-deck__tick::before {
+  background: rgba(11, 11, 12, 0.3);
+}
+
+html[data-theme="light"] .rd-deck[data-deck-active="0"] .rd-deck__tick:nth-child(1),
+html[data-theme="light"] .rd-deck[data-deck-active="1"] .rd-deck__tick:nth-child(2),
+html[data-theme="light"] .rd-deck[data-deck-active="2"] .rd-deck__tick:nth-child(3),
+html[data-theme="light"] .rd-deck[data-deck-active="3"] .rd-deck__tick:nth-child(4) {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .rd-deck[data-deck-active="0"] .rd-deck__tick:nth-child(1)::before,
+html[data-theme="light"] .rd-deck[data-deck-active="1"] .rd-deck__tick:nth-child(2)::before,
+html[data-theme="light"] .rd-deck[data-deck-active="2"] .rd-deck__tick:nth-child(3)::before,
+html[data-theme="light"] .rd-deck[data-deck-active="3"] .rd-deck__tick:nth-child(4)::before {
+  background: var(--cy-ink);
+}
+
+html[data-theme="light"] .rd-deck__stats {
+  border-top-color: rgba(11, 11, 12, 0.14);
+}
+
+html[data-theme="light"] .rd-deck__stat {
+  border-left-color: rgba(11, 11, 12, 0.12);
+  border-top-color: rgba(11, 11, 12, 0.12);
+}
+
+html[data-theme="light"] .rd-deck__stat-value {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .rd-deck__stat-label {
+  color: var(--cy-gray-2);
+}
+
+/* Homepage shared eyebrow / headings ------------------------------------- */
+
+html[data-theme="light"] .pv-main .pv-eyebrow,
+html[data-theme="light"] .pv-main .pv-head--center .pv-eyebrow {
+  color: var(--cy-gray);
+}
+
+html[data-theme="light"] .pv-main .pv-eyebrow::before,
+html[data-theme="light"] .pv-main .pv-head--center .pv-eyebrow::before,
+html[data-theme="light"] .pv-main .pv-head--center .pv-eyebrow::after {
+  background: rgba(11, 11, 12, 0.32);
+  opacity: 1;
+}
+
+/* Security --------------------------------------------------------------- */
+
+html[data-theme="light"] .pv-main .pv-security.cy-section {
+  border-top-color: var(--cy-line);
+  background: var(--cy-black);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .pv-main .pv-security__copy h2 {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .pv-main .pv-security__copy h2 strong {
+  color: inherit;
+}
+
+html[data-theme="light"] .pv-main .pv-security__link {
+  border-bottom-color: var(--cy-link-line);
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .pv-main .pv-security__link:hover {
+  border-color: var(--cy-ink);
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .pv-main .pv-spec,
+html[data-theme="light"] .pv-main .pv-spec:hover {
+  border-top-color: rgba(11, 11, 12, 0.14);
+  background: transparent;
+}
+
+html[data-theme="light"] .pv-main .pv-spec:last-child {
+  border-bottom-color: rgba(11, 11, 12, 0.14);
+}
+
+html[data-theme="light"] .pv-main .pv-spec h3 {
+  color: var(--cy-ink);
+}
+
+/* Pricing ---------------------------------------------------------------- */
+
+html[data-theme="light"] .pv-main .pv-pricing.cy-section {
+  border-top-color: var(--cy-line);
+  background: var(--cy-black);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .pv-main .pv-pricing .pv-head h2 {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .pv-main .pv-pricing .pv-head h2 strong {
+  color: inherit;
+}
+
+html[data-theme="light"] .pv-main .pv-plan {
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .pv-main .pv-plan__list li {
+  border-top-color: rgba(11, 11, 12, 0.1);
+  color: #24242a;
+}
+
+html[data-theme="light"] .pv-main .pv-plan .pv-btn {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .pv-main .pv-plan .pv-btn:hover,
+html[data-theme="light"] .pv-main .pv-plan .pv-btn:active,
+html[data-theme="light"] .pv-main .pv-plan .pv-btn--outline:hover,
+html[data-theme="light"] .pv-main .pv-plan .pv-btn--dark:hover,
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-btn:hover,
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-btn--dark:hover {
+  color: var(--cy-ink);
+  opacity: 0.62;
+}
+
+html[data-theme="light"] .pv-main .pv-plan--pro {
+  border-left-color: var(--cy-line);
+  background: var(--cy-panel);
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-plan__head {
+  border-bottom-color: var(--cy-line);
+}
+
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-plan__name,
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-plan__amount {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-plan__badge {
+  color: var(--cy-gray-2);
+}
+
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-plan__term {
+  color: var(--cy-gray);
+}
+
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-plan__desc {
+  color: #3d3d44;
+}
+
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-plan__list {
+  border-color: var(--cy-line);
+}
+
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-plan__list li {
+  border-top-color: rgba(11, 11, 12, 0.1);
+  color: #24242a;
+}
+
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-btn,
+html[data-theme="light"] .pv-main .pv-plan--pro .pv-btn--dark {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .pv-main .pv-plan--pro a:focus-visible {
+  outline-color: var(--cy-ink);
+}
+
+@media (max-width: 980px) {
+  html[data-theme="light"] .pv-main .pv-plan--pro {
+    border-top-color: var(--cy-line);
+  }
+}
+
+/* Install ---------------------------------------------------------------- */
+
+html[data-theme="light"] .pv-main .pv-install.cy-section {
+  border-top-color: var(--cy-line);
+  background: var(--cy-black);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .pv-main .pv-install h2 {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] .pv-main .pv-install h2 strong {
+  color: inherit;
+}
+
+html[data-theme="light"] .pv-main .pv-steps {
+  border-top-color: rgba(11, 11, 12, 0.14);
+}
+
+html[data-theme="light"] .pv-main .pv-step,
+html[data-theme="light"] .pv-main .pv-step:first-child,
+html[data-theme="light"] .pv-main .pv-step:last-child {
+  border-bottom-color: rgba(11, 11, 12, 0.14);
+  background: transparent;
+}
+
+html[data-theme="light"] .pv-main .pv-step h3 {
+  color: var(--cy-ink);
+}
+
+/* Specs ------------------------------------------------------------------ */
+
+html[data-theme="light"] .pv-specs.cy-specs {
+  border-top-color: rgba(11, 11, 12, 0.14);
+  border-bottom-color: rgba(11, 11, 12, 0.14);
+  background: var(--cy-black);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] .pv-specs.cy-specs .pv-specs__grid > div {
+  border-left-color: rgba(11, 11, 12, 0.14);
+  border-top-color: rgba(11, 11, 12, 0.14);
+}
+
+html[data-theme="light"] .pv-specs.cy-specs dt {
+  color: var(--cy-gray-2);
+}
+
+html[data-theme="light"] .pv-specs.cy-specs dd {
+  color: var(--cy-ink);
+}
+
+/* Inner pages — shared light palette ------------------------------------- */
+
+html[data-theme="light"] body:not(.pv-page),
+html[data-theme="light"] body:not(.pv-page) main,
+html[data-theme="light"] body:not(.pv-page) .section {
+  background: var(--cy-black);
+  color: var(--cy-text);
+}
+
+/* Page hero */
+
+html[data-theme="light"] body:not(.pv-page) .page-hero {
+  border-bottom-color: var(--cy-line);
+  background: var(--cy-black);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] body:not(.pv-page) .page-hero h1 {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) main .eyebrow,
+html[data-theme="light"] body:not(.pv-page) .page-hero .eyebrow,
+html[data-theme="light"] body:not(.pv-page) .error-page .eyebrow {
+  color: var(--cy-gray);
+}
+
+html[data-theme="light"] body:not(.pv-page) main .eyebrow::after,
+html[data-theme="light"] body:not(.pv-page) .page-hero .eyebrow::after,
+html[data-theme="light"] body:not(.pv-page) .error-page .eyebrow::after {
+  background: rgba(11, 11, 12, 0.3);
+}
+
+html[data-theme="light"] body:not(.pv-page) .breadcrumb a:hover {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .breadcrumb span {
+  color: var(--cy-gray);
+  opacity: 1;
+}
+
+html[data-theme="light"] body:not(.pv-page) .page-hero__meta .badge + .badge {
+  border-left-color: rgba(11, 11, 12, 0.18);
+}
+
+/* Flat underlined buttons and links */
+
+html[data-theme="light"] body:not(.pv-page) main .btn {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) main .btn:hover,
+html[data-theme="light"] body:not(.pv-page) main .btn:active,
+html[data-theme="light"] body:not(.pv-page) main .btn.btn--primary:hover,
+html[data-theme="light"] body:not(.pv-page) main .btn.btn--outline:hover,
+html[data-theme="light"] body:not(.pv-page) main .btn.btn--light:hover,
+html[data-theme="light"] body:not(.pv-page) main .btn.btn--ghost:hover,
+html[data-theme="light"] body:not(.pv-page) main .btn.btn--soft:hover {
+  color: var(--cy-ink);
+  opacity: 0.64;
+}
+
+html[data-theme="light"] body:not(.pv-page) .link-arrow {
+  border-bottom-color: var(--cy-link-line);
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .link-arrow:hover {
+  border-color: var(--cy-ink);
+  color: var(--cy-ink);
+}
+
+/* Docs & legal sidebar */
+
+html[data-theme="light"] body:not(.pv-page) .sidebar-nav {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+}
+
+html[data-theme="light"] body:not(.pv-page) .sidebar-nav a:hover,
+html[data-theme="light"] body:not(.pv-page) .sidebar-nav a.is-active {
+  background: rgba(11, 11, 12, 0.06);
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .sidebar-note {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+}
+
+html[data-theme="light"] body:not(.pv-page) .sidebar-note strong {
+  color: var(--cy-ink);
+}
+
+/* Prose */
+
+html[data-theme="light"] body:not(.pv-page) .prose {
+  color: #2a2a30;
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose h2 {
+  border-top-color: rgba(11, 11, 12, 0.14);
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose h3 {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose p {
+  color: #3a3a41;
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose strong {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose ul li::before {
+  background: rgba(11, 11, 12, 0.5);
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose a:not(.doc-tile):not(.btn),
+html[data-theme="light"] body:not(.pv-page) .doc-note a,
+html[data-theme="light"] body:not(.pv-page) .callout a,
+html[data-theme="light"] body:not(.pv-page) .contact-card a:not(.contact-social):not(.btn),
+html[data-theme="light"] body:not(.pv-page) .sidebar-note a {
+  color: var(--cy-ink);
+  text-decoration-color: var(--cy-link-line);
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose a:not(.doc-tile):not(.btn):hover,
+html[data-theme="light"] body:not(.pv-page) .doc-note a:hover,
+html[data-theme="light"] body:not(.pv-page) .callout a:hover,
+html[data-theme="light"] body:not(.pv-page) .contact-card a:not(.contact-social):not(.btn):hover,
+html[data-theme="light"] body:not(.pv-page) .sidebar-note a:hover {
+  text-decoration-color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose code {
+  background: rgba(11, 11, 12, 0.07);
+  color: #1b1b20;
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose pre {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+  color: #232329;
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose pre code {
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose blockquote {
+  border-left-color: rgba(11, 11, 12, 0.34);
+  background: var(--cy-panel);
+  color: #2a2a30;
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose table {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+  color: #2a2a30;
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose th,
+html[data-theme="light"] body:not(.pv-page) .prose td {
+  border-bottom-color: rgba(11, 11, 12, 0.1);
+}
+
+html[data-theme="light"] body:not(.pv-page) .prose th {
+  background: rgba(11, 11, 12, 0.04);
+  color: var(--cy-gray);
+}
+
+html[data-theme="light"] body:not(.pv-page) .legal-updated {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+}
+
+html[data-theme="light"] body:not(.pv-page) .legal-updated strong {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .callout {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+}
+
+html[data-theme="light"] body:not(.pv-page) .callout strong {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .callout--warn {
+  border-color: rgba(11, 11, 12, 0.24);
+  background: var(--cy-panel-2);
+}
+
+html[data-theme="light"] body:not(.pv-page) .callout--ip {
+  border-color: rgba(11, 11, 12, 0.22);
+  background: var(--cy-panel-2);
+}
+
+html[data-theme="light"] body:not(.pv-page) .callout--ip .ip-clause {
+  color: var(--cy-ink);
+}
+
+/* Docs components */
+
+html[data-theme="light"] body:not(.pv-page) .doc-tile {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+  box-shadow: 0 10px 24px rgba(12, 24, 27, 0.04);
+}
+
+html[data-theme="light"] body:not(.pv-page) .doc-tile:hover {
+  border-color: rgba(11, 11, 12, 0.32);
+  background: var(--cy-panel-2);
+}
+
+html[data-theme="light"] body:not(.pv-page) .doc-tile strong {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .doc-note {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+}
+
+html[data-theme="light"] body:not(.pv-page) .doc-note strong {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .doc-step strong {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) kbd {
+  border-color: rgba(11, 11, 12, 0.22);
+  background: var(--cy-panel-2);
+  color: #1b1b20;
+}
+
+html[data-theme="light"] body:not(.pv-page) .mono {
+  background: rgba(11, 11, 12, 0.07);
+  color: #1b1b20;
+}
+
+/* FAQ */
+
+html[data-theme="light"] body:not(.pv-page) .faq-trigger {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .faq-trigger:hover {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .faq-icon {
+  border-color: rgba(11, 11, 12, 0.24);
+}
+
+html[data-theme="light"] body:not(.pv-page) .faq-icon::before,
+html[data-theme="light"] body:not(.pv-page) .faq-icon::after {
+  background: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .faq-trigger[aria-expanded="true"] .faq-icon {
+  border-color: var(--cy-ink);
+  background: var(--cy-ink);
+}
+
+/* Contact */
+
+html[data-theme="light"] body:not(.pv-page) .channel {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+}
+
+html[data-theme="light"] body:not(.pv-page) .channel:hover {
+  border-color: rgba(11, 11, 12, 0.32);
+  background: var(--cy-panel-2);
+}
+
+html[data-theme="light"] body:not(.pv-page) .channel__icon {
+  border-color: rgba(11, 11, 12, 0.16);
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .channel__body strong {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .contact-card,
+html[data-theme="light"] body:not(.pv-page) .contact-card--dark {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] body:not(.pv-page) .contact-card--dark {
+  background: var(--cy-panel-2);
+}
+
+html[data-theme="light"] body:not(.pv-page) .contact-card h2,
+html[data-theme="light"] body:not(.pv-page) .contact-card--dark h2 {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .contact-card ul li::before,
+html[data-theme="light"] body:not(.pv-page) .contact-card--dark ul li::before {
+  background: rgba(11, 11, 12, 0.5);
+}
+
+html[data-theme="light"] body:not(.pv-page) .contact-social {
+  border-color: var(--cy-line);
+}
+
+html[data-theme="light"] body:not(.pv-page) .contact-social:hover {
+  border-color: rgba(11, 11, 12, 0.32);
+  background: rgba(11, 11, 12, 0.04);
+  color: var(--cy-ink);
+}
+
+/* Download page */
+
+html[data-theme="light"] body:not(.pv-page) .section-head h2 {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .download-card {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+  box-shadow: 0 16px 38px rgba(12, 24, 27, 0.05);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] body:not(.pv-page) .download-card__icon {
+  border-color: rgba(11, 11, 12, 0.18);
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .download-card h2 {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .hash-box {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+}
+
+html[data-theme="light"] body:not(.pv-page) .hash-box code {
+  color: #1b1b20;
+}
+
+html[data-theme="light"] body:not(.pv-page) .os-card {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+  box-shadow: 0 12px 28px rgba(12, 24, 27, 0.04);
+}
+
+html[data-theme="light"] body:not(.pv-page) .os-card__head {
+  border-bottom-color: rgba(11, 11, 12, 0.12);
+}
+
+html[data-theme="light"] body:not(.pv-page) .os-card__icon {
+  border-color: rgba(11, 11, 12, 0.18);
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .os-card h3 {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .os-card ol li strong {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .requirements {
+  border-top-color: var(--cy-line);
+  border-bottom-color: var(--cy-line);
+}
+
+html[data-theme="light"] body:not(.pv-page) .requirement {
+  border-left-color: rgba(11, 11, 12, 0.12);
+  border-top-color: rgba(11, 11, 12, 0.12);
+}
+
+html[data-theme="light"] body:not(.pv-page) .requirement span {
+  color: var(--cy-text);
+}
+
+/* 404 */
+
+html[data-theme="light"] body:not(.pv-page) .error-page {
+  background: var(--cy-black);
+  color: var(--cy-text);
+}
+
+html[data-theme="light"] body:not(.pv-page) .error-page__inner {
+  border-color: var(--cy-line);
+  background: var(--cy-panel);
+  box-shadow: 0 18px 44px rgba(12, 24, 27, 0.06);
+}
+
+html[data-theme="light"] body:not(.pv-page) .error-code {
+  color: var(--cy-ink);
+}
+
+html[data-theme="light"] body:not(.pv-page) .error-page h1 {
+  color: var(--cy-ink);
+}
+
+@media (max-width: 760px) {
+  html[data-theme="light"] body:not(.pv-page) .requirement,
+  html[data-theme="light"] body:not(.pv-page) .requirement:first-child {
+    border-top-color: rgba(11, 11, 12, 0.12);
+  }
+}
