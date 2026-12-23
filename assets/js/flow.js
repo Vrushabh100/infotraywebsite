@@ -8,8 +8,9 @@
 (function () {
   'use strict';
 
-  var canvases = Array.prototype.slice.call(document.querySelectorAll('canvas[data-flow]'));
-  if (!canvases.length) return;
+  var canvases = Array.prototype.slice.call(document.querySelectorAll('canvas[data-flow]')).filter(function (canvas) {
+    return canvas.dataset.flowEngine !== 'webgl2';
+  });
 
   var TWO_PI = Math.PI * 2;
   var SAMPLES = 44;
@@ -586,25 +587,25 @@
     });
   }
 
-  for (var i = 0; i < canvases.length; i += 1) {
-    var themeName = canvases[i].dataset.flow === 'dark' ? 'dark' : 'light';
-    var instance = makeInstance(canvases[i], themeName, i);
-    if (instance) {
-      instances.push(instance);
-      canvases[i].setAttribute('aria-hidden', 'true');
-    }
-  }
-  if (!instances.length) return;
-
-  for (var j = 0; j < instances.length; j += 1) {
-    resizeCanvas(instances[j]);
+  function attachInstance(canvas) {
+    if (!canvas || canvas.__flowInstance) return null;
+    var themeName = canvas.dataset.flow === 'dark' ? 'dark' : 'light';
+    var instance = makeInstance(canvas, themeName, instances.length);
+    if (!instance) return null;
+    instances.push(instance);
+    canvas.setAttribute('aria-hidden', 'true');
+    resizeCanvas(instance);
     if (motionQuery.matches) {
-      drawInstance(instances[j], staticClock(instances[j]));
-      setState(instances[j], 'static');
+      drawInstance(instance, staticClock(instance));
+      setState(instance, 'static');
     } else {
-      drawInstance(instances[j], instances[j].clock);
-      setState(instances[j], document.hidden ? 'hidden' : 'running');
+      drawInstance(instance, instance.clock);
+      setState(instance, document.hidden ? 'hidden' : 'running');
     }
+    if (observer) observer.observe(canvas);
+    if (resizeObserver) resizeObserver.observe(canvas);
+    if (!motionQuery.matches && !document.hidden) startLoop();
+    return instance;
   }
 
   if ('IntersectionObserver' in window) {
@@ -613,18 +614,26 @@
       rootMargin: '140px 0px',
       threshold: 0
     });
-    for (var k = 0; k < instances.length; k += 1) observer.observe(instances[k].canvas);
   }
 
   if ('ResizeObserver' in window) {
     resizeObserver = new ResizeObserver(handleResize);
-    for (var m = 0; m < instances.length; m += 1) resizeObserver.observe(instances[m].canvas);
   }
   window.addEventListener('resize', handleResize, { passive: true });
   document.addEventListener('visibilitychange', handleVisibilityChange);
 
   if (motionQuery.addEventListener) motionQuery.addEventListener('change', handleMotionChange);
   else if (motionQuery.addListener) motionQuery.addListener(handleMotionChange);
+
+  for (var i = 0; i < canvases.length; i += 1) {
+    attachInstance(canvases[i]);
+  }
+
+  window.__infotrayFlow = {
+    attach: function (canvas) {
+      return attachInstance(canvas);
+    }
+  };
 
   if (!motionQuery.matches && !document.hidden) startLoop();
 })();

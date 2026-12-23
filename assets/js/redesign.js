@@ -261,11 +261,11 @@
   var NEXT_X = 200;
   var NEXT_Y = 30;
   var NEXT_SCALE = 0.8;
-  var NEXT_OPACITY = 0.58;
+  var NEXT_OPACITY = 0.74;
   var THIRD_X = 310;
   var THIRD_Y = 52;
   var THIRD_SCALE = 0.66;
-  var THIRD_OPACITY = 0.26;
+  var THIRD_OPACITY = 0.28;
   var PRIOR_X = -220;
   var PRIOR_Y = 10;
   var PRIOR_SCALE = 0.9;
