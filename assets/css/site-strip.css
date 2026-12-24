@@ -1,12 +1,14 @@
 /* ==========================================================================
-   Infotray — v5 twisted-glass ribbon overlay + hero word (v1.4.0)
+   Infotray — v5 twisted-glass ribbon overlay + hero word (v1.5.0)
    --------------------------------------------------------------------------
    Loaded via styles.css after redesign.css and before cypher.css.
-   The fixed overlay canvas sits above all main sections but below the shared
-   navbar (z-index 1200) and footer (raised only by stacking z-index here, so
-   the footer looks unchanged). It never receives pointer events, so clicks,
-   links and text selection pass through to the page. The hero word canvas
-   sits inside .cy-hero behind the hero text.
+   One ribbon state is drawn by the WebGL canvas (#site-strip, behind layer)
+   and copied 1:1 into a clipped front canvas (#site-strip-front) over #home
+   and #install only. The header (z-index 1200) and footer (z-index 80, raised
+   only by stacking z-index here) stay above the ribbon. Neither canvas takes
+   pointer events, so clicks, links and text selection pass through.
+   On the home page the page colour moves up to html and the sections go
+   transparent so the behind layer shows through; inner pages are untouched.
    ========================================================================== */
 
 .site-footer {
@@ -16,12 +18,24 @@
 .site-strip-overlay {
   position: fixed;
   inset: 0;
-  z-index: 60;
   display: block;
   width: 100%;
   height: 100%;
   background: transparent;
   pointer-events: none;
+}
+
+/* Behind layer: below all home-page content, above the page colour and the
+   preserved ambient hero/manifesto gradient layer on .pv-main::before. */
+#site-strip {
+  z-index: -1;
+}
+
+/* Front layer: pixels are copied from #site-strip and clipped (in JS) to the
+   on-screen rects of #home and #install. It sits above section content and
+   below the navbar (1200) and footer (80). */
+.site-strip-overlay--front {
+  z-index: 60;
 }
 
 .site-strip-overlay.site-strip-overlay--fallback {
@@ -45,6 +59,183 @@
   filter: blur(5px) saturate(1.25);
   opacity: 0.72;
 }
+
+/* --------------------------------------------------------------------------
+   Home-page page colour + transparent sections (behind layer visibility)
+   Scoped to body.pv-page, which only index.html carries. Internal cards,
+   panels, the Signal Deck frame and pricing plans keep their own styling.
+   -------------------------------------------------------------------------- */
+
+html {
+  background-color: var(--cy-black);
+}
+
+html[data-theme] body.pv-page.pv-page {
+  background: transparent;
+  background-color: transparent;
+}
+
+body.pv-page #main.pv-main,
+body.pv-page #home.cy-hero,
+body.pv-page #download.cy-manifesto,
+body.pv-page #features.pv-features.rd-deck,
+body.pv-page #security.pv-security.cy-section,
+body.pv-page #pricing.pv-pricing.cy-section,
+body.pv-page #install.pv-install.cy-section,
+body.pv-page .pv-main .pv-specs.cy-specs {
+  background: transparent;
+  background-color: transparent;
+}
+
+/* Preserve the ambient gradients that used to live on the light hero and the
+   dark manifesto, underneath the behind ribbon layer. */
+body.pv-page .pv-main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: radial-gradient(ellipse 58% 74% at 82% 48%, rgba(255, 255, 255, 0.06), transparent 64%);
+  background-repeat: no-repeat;
+  background-position: 0 100vh;
+  background-size: 100% clamp(560px, 82vh, 820px);
+}
+
+html[data-theme="light"] body.pv-page .pv-main::before {
+  background-image:
+    radial-gradient(ellipse 68% 58% at 76% 20%, rgba(184, 239, 225, 0.34), transparent 64%),
+    radial-gradient(ellipse 54% 52% at 10% 86%, rgba(255, 212, 196, 0.28), transparent 66%);
+  background-size: 100% 100vh, 100% 100vh;
+  background-position: 0 0, 0 0;
+}
+
+@media (max-width: 760px) {
+  body.pv-page .pv-main::before {
+    background-size: 100% 540px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Subtle theme frosted cards behind text blocks in behind-ribbon sections.
+   Layout-neutral: absolutely positioned pseudo-elements, zero layout shift.
+   Only #security copy, #download copy, #pricing head and the specs grid;
+   never over the empty shield column, hero, install or footer.
+   -------------------------------------------------------------------------- */
+
+body.pv-page {
+  --strip-frost-bg: rgba(16, 16, 19, 0.56);
+  --strip-frost-bg: color-mix(in srgb, var(--cy-panel) 56%, transparent);
+  --strip-frost-border: var(--cy-line-soft);
+  --strip-frost-shadow: 0 22px 54px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="light"] body.pv-page {
+  --strip-frost-bg: rgba(255, 253, 248, 0.58);
+  --strip-frost-bg: color-mix(in srgb, var(--cy-panel) 58%, transparent);
+  --strip-frost-border: var(--cy-line-soft);
+  --strip-frost-shadow: 0 22px 54px rgba(12, 24, 27, 0.08);
+}
+
+body.pv-page .pv-main #security .pv-security__copy,
+body.pv-page .pv-main #pricing .pv-head--center,
+body.pv-page .pv-main .pv-specs .pv-specs__grid {
+  position: relative;
+  z-index: 1;
+}
+
+body.pv-page .pv-main #download .cy-manifesto__inner::before,
+body.pv-page .pv-main #security .pv-security__copy::before,
+body.pv-page .pv-main #pricing .pv-head--center::before,
+body.pv-page .pv-main .pv-specs .pv-specs__grid::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid var(--strip-frost-border);
+  border-radius: 2px;
+  background: var(--strip-frost-bg);
+  box-shadow: var(--strip-frost-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+body.pv-page .pv-main #download .cy-manifesto__inner::before {
+  top: -26px;
+  bottom: -26px;
+  left: -28px;
+  width: min(760px, calc(100% + 28px));
+}
+
+body.pv-page .pv-main #security .pv-security__copy::before {
+  top: -22px;
+  right: -26px;
+  bottom: -22px;
+  left: -26px;
+}
+
+body.pv-page .pv-main #pricing .pv-head--center::before {
+  top: -24px;
+  right: -30px;
+  bottom: -24px;
+  left: -30px;
+}
+
+body.pv-page .pv-main .pv-specs .pv-specs__grid::before {
+  top: 6px;
+  right: -20px;
+  bottom: 6px;
+  left: -20px;
+}
+
+@media (max-width: 760px) {
+  body.pv-page .pv-main #download .cy-manifesto__inner::before {
+    top: -18px;
+    bottom: -18px;
+    left: -12px;
+    width: min(760px, calc(100% + 12px));
+  }
+
+  body.pv-page .pv-main #security .pv-security__copy::before {
+    top: -16px;
+    right: -12px;
+    bottom: -16px;
+    left: -12px;
+  }
+
+  body.pv-page .pv-main #pricing .pv-head--center::before {
+    top: -18px;
+    right: -12px;
+    bottom: -18px;
+    left: -12px;
+  }
+
+  body.pv-page .pv-main .pv-specs .pv-specs__grid::before {
+    right: -10px;
+    left: -10px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   #security: the old numbered list is removed; its column keeps an empty
+   layout-preserving spacer on desktop and reserves shield space on phones.
+   -------------------------------------------------------------------------- */
+
+body.pv-page .pv-main .pv-security__shield-space {
+  display: block;
+  min-height: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 980px) {
+  body.pv-page .pv-main .pv-security__shield-space {
+    min-height: calc(min(60.9vh, 84vw) + 28px);
+    min-height: calc(min(60.9svh, 84vw) + 28px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Hero INFOTRAY word canvas (unchanged)
+   -------------------------------------------------------------------------- */
 
 .cy-hero__word {
   position: absolute;
