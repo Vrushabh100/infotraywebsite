@@ -99,55 +99,72 @@
 
   /* Header hide / reveal -------------------------------------------------- */
 
-  function forceHeaderVisible() {
-    if (!header) return;
-    header.classList.remove('rd-nav-hidden');
-    scrollAnchor = currentScroll();
-  }
-
   if (header) {
+    var headerScrolled = header.classList.contains('is-scrolled');
+    var headerHidden = header.classList.contains('rd-nav-hidden');
+    var lastHeaderY = -1;
+    var headerFrame = 0;
+
+    var setHeaderScrolled = function (scrolled) {
+      if (headerScrolled === scrolled) return;
+      headerScrolled = scrolled;
+      header.classList.toggle('is-scrolled', scrolled);
+    };
+
+    var setHeaderHidden = function (hidden) {
+      if (headerHidden === hidden) return;
+      headerHidden = hidden;
+      header.classList.toggle('rd-nav-hidden', hidden);
+    };
+
+    var forceHeaderVisible = function () {
+      setHeaderHidden(false);
+      scrollAnchor = currentScroll();
+    };
+
     header.addEventListener('focusin', forceHeaderVisible);
+
+    var updateHeader = function () {
+      headerFrame = 0;
+      var y = currentScroll();
+      var changed = y !== lastHeaderY;
+      lastHeaderY = y;
+      setHeaderScrolled(y > 12);
+
+      if (menuOpen) {
+        setHeaderHidden(false);
+        scrollAnchor = y;
+        return;
+      }
+
+      if (y <= 96) {
+        setHeaderHidden(false);
+        scrollAnchor = y;
+        return;
+      }
+
+      if (!changed) return;
+
+      var delta = y - scrollAnchor;
+      if (delta > 8) {
+        scrollAnchor = y;
+        if (header.contains(doc.activeElement)) setHeaderHidden(false);
+        else setHeaderHidden(true);
+      } else if (delta < -4) {
+        scrollAnchor = y;
+        setHeaderHidden(false);
+      }
+    };
+
+    var queueHeaderUpdate = function () {
+      if (!headerFrame) headerFrame = window.requestAnimationFrame(updateHeader);
+    };
+
+    window.addEventListener('scroll', queueHeaderUpdate, { passive: true });
+    window.addEventListener('resize', queueHeaderUpdate, { passive: true });
+    scrollAnchor = currentScroll();
+    updateHeader();
   }
-
-  var headerFrame = 0;
-
-  function updateHeader() {
-    headerFrame = 0;
-    if (!header) return;
-    var y = currentScroll();
-    header.classList.toggle('is-scrolled', y > 12);
-
-    if (menuOpen) {
-      header.classList.remove('rd-nav-hidden');
-      scrollAnchor = y;
-      return;
-    }
-
-    if (y <= 96) {
-      header.classList.remove('rd-nav-hidden');
-      scrollAnchor = y;
-      return;
-    }
-
-    var delta = y - scrollAnchor;
-    if (delta > 8) {
-      scrollAnchor = y;
-      if (header.contains(doc.activeElement)) header.classList.remove('rd-nav-hidden');
-      else header.classList.add('rd-nav-hidden');
-    } else if (delta < -4) {
-      scrollAnchor = y;
-      header.classList.remove('rd-nav-hidden');
-    }
-  }
-
-  function queueHeaderUpdate() {
-    if (!headerFrame) headerFrame = window.requestAnimationFrame(updateHeader);
-  }
-
-  window.addEventListener('scroll', queueHeaderUpdate, { passive: true });
-  window.addEventListener('resize', queueHeaderUpdate);
-  scrollAnchor = currentScroll();
-  updateHeader();
 
   /* Mobile navigation ----------------------------------------------------- */
 
@@ -185,7 +202,7 @@
       if (open) {
         lastFocused = doc.activeElement && doc.activeElement.focus ? doc.activeElement : toggle;
         if (header) {
-          header.classList.remove('rd-nav-hidden');
+          setHeaderHidden(false);
           scrollAnchor = currentScroll();
         }
         var first = drawer.querySelector('a[href], button:not([disabled])');
@@ -494,5 +511,6 @@
     onMediaChange(mqReduce, applyMode);
   }
 
-  qsa('[data-deck]').forEach(initDeck);
+  var decks = qsa('[data-deck]');
+  if (decks.length) decks.forEach(initDeck);
 })();

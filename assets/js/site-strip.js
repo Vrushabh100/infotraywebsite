@@ -11,9 +11,10 @@
    #install, so the ribbon is above text only there and behind everywhere else
    with no jump. Appearance comes from the public site-settings endpoint
    (glassShine 0..100 -> k, stripMode subtle ~0.45 / vivid 1.0); there are no
-   public controls. DPR is capped at 1.5, drawing at 30 fps, paused when
-   hidden/offscreen, reduced motion renders a static frame, and WebGL failure
-   or context loss falls back to CSS. */
+   public controls. Rendering uses adaptive quality (high 1.0, medium 0.75, low
+   0.55 backing-store scale; 30 fps for high/medium, 24 fps for low) with a
+   runtime auto-degrade, paused when hidden/offscreen, reduced motion renders
+   a static frame, and WebGL failure or context loss falls back to CSS. */
 (function () {
   'use strict';
 
@@ -28,11 +29,35 @@
   var DEFAULT_MODE = 'vivid';
   var SUBTLE_SCALE = 0.45;
   var MAX_DPR = 1.5;
-  var FRAME_INTERVAL = 1000 / 30;
+  var QUALITY_HIGH = 'high';
+  var QUALITY_MEDIUM = 'medium';
+  var QUALITY_LOW = 'low';
+  var QUALITY_NEXT = { high: 'medium', medium: 'low', low: 'low' };
+  var QUALITY_SCALES = { high: 1.0, medium: 0.75, low: 0.55 };
+  var QUALITY_INTERVALS = { high: 1000 / 30, medium: 1000 / 30, low: 1000 / 24 };
+  var PERF_SLOW_MS = 42;
+  var PERF_SLOW_FRAMES = 25;
+
+  function detectInitialQuality() {
+    var nav = window.navigator || {};
+    var low = false;
+    try {
+      if (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4) low = true;
+      if (nav.deviceMemory && nav.deviceMemory <= 4) low = true;
+      if (nav.connection && nav.connection.saveData) low = true;
+    } catch (error) { /* ignore */ }
+    if (low) return QUALITY_LOW;
+    if ((window.innerWidth || 0) <= 760) return QUALITY_MEDIUM;
+    return QUALITY_HIGH;
+  }
+
+  var qualityLevel = detectInitialQuality();
+  var qualityScale = Math.min(QUALITY_SCALES[qualityLevel], MAX_DPR);
+  var FRAME_INTERVAL = QUALITY_INTERVALS[qualityLevel];
   var INTRO_MS = 1800;
   var STATIC_TIME = 1.2;
 
-  var N = 72;
+  var N = 48;
   var TAU = Math.PI * 2;
   var PTS_LEN = (N + 1) * 2;
   var NARROW_MAX = 980;
@@ -82,11 +107,12 @@
     ' vec2 g2=p-vec2(.4*min(a,1.6),-.02);',
     ' o+=vec3(.22,.08,.55)*exp(-dot(g1,g1)*9.)*.55;',
     ' o+=vec3(0.,.35,.55)*exp(-dot(g2,g2)*9.)*.5;',
-    ' o+=texture2D(tx,uv).r*vec3(.34);',
+    ' float wt=texture2D(tx,uv).r;',
+    ' o+=wt*vec3(.34);',
     ' vec3 w=vec3(.965,.968,.98);',
     ' w=mix(w,vec3(.86,.81,1.),exp(-dot(g1,g1)*9.)*.45);',
     ' w=mix(w,vec3(.76,.92,1.),exp(-dot(g2,g2)*9.)*.5);',
-    ' w=mix(w,vec3(.20,.20,.28),texture2D(tx,uv).r*.30);',
+    ' w=mix(w,vec3(.20,.20,.28),wt*.30);',
     ' return mix(o,w,L);',
     '}',
     'void main(){',
@@ -143,7 +169,8 @@
     ' float line=exp(-pow((d+w+.085)*22.,2.))*pow(max(0.,sin(x*11.+tw*2.)),3.)*.11*k*sub;',
     ' vec3 outerD=col*(glow+line)*(1.-body);',
     ' float outerAD=clamp((glow+line)*(1.-body),0.,1.);',
-    ' vec3 g=vec3(back(uv+off*1.18).r,back(uv+off).g,back(uv+off*.82).b)*1.4+.03;',
+    ' vec3 bk=vec3(back(uv+off*1.18).r,back(uv+off).g,back(uv+off*.82).b);',
+    ' vec3 g=bk*1.4+.03;',
     ' g+=col*(.04+.75*pow(an,4.))*(.4+k)*sub;',
     ' g+=mix(col,vec3(1.),.65)*exp(-pow((an-.95)*22.,2.))*(.6+.6*k)*sub;',
     ' g*=1.-.55*exp(-pow((an-.8)*11.,2.));',
@@ -157,7 +184,7 @@
     ' float halo2=exp(-out_*38.)*.28*k*sub*(1.-body);',
     ' vec3 outerL=haloC*halo1+col*halo2;',
     ' float outerAL=clamp(halo1+halo2,0.,1.);',
-    ' vec3 q=vec3(back(uv+off*1.18).r,back(uv+off).g,back(uv+off*.82).b);',
+    ' vec3 q=bk;',
     ' q=mix(q,col,(.10+(.34+.40*k)*pow(an,3.))*sub);',
     ' q=mix(q,q*q,.35*exp(-pow((an-.8)*10.,2.)));',
     ' q=mix(q,hue(x*.5+n*.22+tw*.12+.08)*.82,exp(-pow((an-.95)*20.,2.))*(.55+.4*k)*sub);',
@@ -330,6 +357,75 @@
     ];
   }
 
+  function cubicPoint(p0, c1, c2, p3, t) {
+    var m = 1 - t;
+    var a = m * m * m;
+    var b = 3 * m * m * t;
+    var c = 3 * m * t * t;
+    var d = t * t * t;
+    return [
+      a * p0[0] + b * c1[0] + c * c2[0] + d * p3[0],
+      a * p0[1] + b * c1[1] + c * c2[1] + d * p3[1]
+    ];
+  }
+
+  function makePolyCache(vertices) {
+    var cum = [0];
+    var total = 0;
+    for (var i = 1; i < vertices.length; i += 1) {
+      total += Math.hypot(vertices[i][0] - vertices[i - 1][0], vertices[i][1] - vertices[i - 1][1]);
+      cum.push(total);
+    }
+    return { v: vertices, cum: cum, total: total };
+  }
+
+  function polyCached(cache, u) {
+    var d = Math.max(0, Math.min(1, u)) * cache.total;
+    var cum = cache.cum;
+    var lo = 0;
+    var hi = cum.length - 1;
+    while (lo < hi - 1) {
+      var mid = (lo + hi) >> 1;
+      if (cum[mid] <= d) lo = mid;
+      else hi = mid;
+    }
+    var a = cache.v[lo];
+    var b = cache.v[Math.min(lo + 1, cache.v.length - 1)];
+    var seg = cum[Math.min(lo + 1, cum.length - 1)] - cum[lo];
+    var f = seg > 0 ? (d - cum[lo]) / seg : 0;
+    return [
+      a[0] + (b[0] - a[0]) * f,
+      a[1] + (b[1] - a[1]) * f
+    ];
+  }
+
+  /* Classic shield: right half from top centre (0,1.02) over a gently arched
+     top to the shoulder (0.86,0.70), near-vertical upper side to (0.80,-0.12)
+     and a smooth taper to the bottom point (0,-1.06); left half is mirrored
+     exactly, so the outline is closed and symmetric about x=0. Each cubic is
+     sampled densely once at load and resampled uniformly by arc length. */
+  function buildShieldOutline() {
+    var half = [
+      [[0, 1.02], [0.36, 1.02], [0.86, 0.94], [0.86, 0.70]],
+      [[0.86, 0.70], [0.86, 0.38], [0.86, 0.08], [0.80, -0.12]],
+      [[0.80, -0.12], [0.74, -0.32], [0.44, -0.86], [0, -1.06]]
+    ];
+    var steps = 24;
+    var pts = [];
+    var s;
+    var i;
+    for (s = 0; s < half.length; s += 1) {
+      var seg = half[s];
+      for (i = 0; i < steps; i += 1) pts.push(cubicPoint(seg[0], seg[1], seg[2], seg[3], i / steps));
+    }
+    pts.push([0, -1.06]);
+    var n = pts.length;
+    for (i = n - 2; i >= 0; i -= 1) pts.push([-pts[i][0], pts[i][1]]);
+    return pts;
+  }
+
+  var SHIELD_POLY = makePolyCache(buildShieldOutline());
+
   var SHAPES = {
     ring: function (u, time) {
       var a = u * TAU;
@@ -342,10 +438,7 @@
       return [Math.sign(x) * Math.pow(Math.abs(x), 0.4), 0.72 * Math.sign(y) * Math.pow(Math.abs(y), 0.4)];
     },
     shield: function (u) {
-      return poly([
-        [0, 1.05], [0.85, 0.72], [0.82, -0.05], [0.55, -0.6], [0, -1.05],
-        [-0.55, -0.6], [-0.82, -0.05], [-0.85, 0.72], [0, 1.05]
-      ], u);
+      return polyCached(SHIELD_POLY, u);
     },
     infinity: function (u) {
       var a = u * TAU;
@@ -366,19 +459,58 @@
 
   var secs = [];
   var shieldSpace = null;
+  var shieldDocTop = 0;
+  var shieldHeight = 0;
+  var rawBuf = new Float32Array(N * 2);
+  var nxtBuf = new Float32Array(N * 2);
+  var targetABuf = new Float32Array(PTS_LEN);
+  var targetBBuf = new Float32Array(PTS_LEN);
+  var mixedBuf = new Float32Array(PTS_LEN);
 
   function findSections() {
     secs = [];
     shieldSpace = document.querySelector('.pv-security__shield-space');
     for (var i = 0; i < PLAN.length; i += 1) {
       var el = document.querySelector(PLAN[i].sel);
-      if (el) secs.push({ el: el, sel: PLAN[i].sel, shape: PLAN[i].shape, side: PLAN[i].side || 0, y: PLAN[i].y });
+      if (el) {
+        secs.push({
+          el: el,
+          sel: PLAN[i].sel,
+          shape: PLAN[i].shape,
+          side: PLAN[i].side || 0,
+          y: PLAN[i].y,
+          docTop: 0,
+          docLeft: 0,
+          docRight: 0,
+          height: 0
+        });
+      }
+    }
+    measureSections();
+  }
+
+  function measureSections() {
+    var sx = window.scrollX || window.pageXOffset || 0;
+    var sy = window.scrollY || window.pageYOffset || 0;
+    for (var i = 0; i < secs.length; i += 1) {
+      var rect = secs[i].el.getBoundingClientRect();
+      secs[i].docTop = rect.top + sy;
+      secs[i].docLeft = rect.left + sx;
+      secs[i].docRight = rect.right + sx;
+      secs[i].height = rect.height;
+    }
+    if (shieldSpace) {
+      var srect = shieldSpace.getBoundingClientRect();
+      shieldDocTop = srect.top + sy;
+      shieldHeight = srect.height;
+    } else {
+      shieldHeight = 0;
     }
   }
 
-  function target(s, time, a) {
+  function target(s, time, a, out) {
     var narrow = (window.innerWidth || 0) <= NARROW_MAX;
-    var pts = new Float32Array(PTS_LEN);
+    var pts = out;
     var i;
     if (s.shape === 'wave') {
       var half = a * 0.5 + 0.16;
@@ -393,41 +525,50 @@
     }
     var cx = narrow ? 0 : s.side * a * 0.32;
     var cy = 0.5;
-    if (s.shape === 'shield' && narrow && shieldSpace) {
-      var rect = shieldSpace.getBoundingClientRect();
-      if (rect.height > 0) cy = 1 - (rect.top + rect.height / 2) / Math.max(1, window.innerHeight || 1);
+    if (s.shape === 'shield' && narrow && shieldSpace && shieldHeight > 0) {
+      var scrollY = window.scrollY || window.pageYOffset || 0;
+      cy = 1 - ((shieldDocTop - scrollY) + shieldHeight / 2) / Math.max(1, window.innerHeight || 1);
     }
     var sc = Math.min(0.29, (narrow ? 0.4 : 0.16) * a);
-    var raw = [];
-    for (i = 0; i <= N; i += 1) raw.push(SHAPES[s.shape](i / N, time));
-    raw.pop();
-    for (var pass = 0; pass < 9; pass += 1) {
-      var next = [];
-      for (i = 0; i < N; i += 1) {
-        var b = raw[(i + N - 1) % N];
-        var p = raw[i];
-        var d = raw[(i + 1) % N];
-        next.push([(b[0] + 2 * p[0] + d[0]) / 4, (b[1] + 2 * p[1] + d[1]) / 4]);
-      }
-      raw = next;
+    var shapeFn = SHAPES[s.shape];
+    var p;
+    for (i = 0; i < N; i += 1) {
+      p = shapeFn(i / N, time);
+      rawBuf[i * 2] = p[0];
+      rawBuf[i * 2 + 1] = p[1];
     }
-    raw.push(raw[0]);
+    var passes = s.shape === 'shield' ? 1 : 4;
+    var src = rawBuf;
+    var dst = nxtBuf;
+    for (var pass = 0; pass < passes; pass += 1) {
+      for (i = 0; i < N; i += 1) {
+        var im = (i + N - 1) % N;
+        var ip = (i + 1) % N;
+        dst[i * 2] = (src[im * 2] + 2 * src[i * 2] + src[ip * 2]) / 4;
+        dst[i * 2 + 1] = (src[im * 2 + 1] + 2 * src[i * 2 + 1] + src[ip * 2 + 1]) / 4;
+      }
+      var swap = src;
+      src = dst;
+      dst = swap;
+    }
     for (i = 0; i <= N; i += 1) {
-      pts[i * 2] = cx + raw[i][0] * sc;
-      pts[i * 2 + 1] = cy + raw[i][1] * sc;
+      var idx = (i % N) * 2;
+      pts[i * 2] = cx + src[idx] * sc;
+      pts[i * 2 + 1] = cy + src[idx + 1] * sc;
     }
     return { pts: pts, wv: 0, waveBase: s.y != null ? s.y : (a < 1 ? 0.66 : 0.62) };
   }
 
   function mixedTarget(time, a) {
-    if (!secs.length) return target({ shape: 'wave' }, time, a);
+    if (!secs.length) return target({ shape: 'wave' }, time, a, mixedBuf);
     var vh = Math.max(1, window.innerHeight || 1);
     var mid = vh / 2;
     var band = vh * 0.32;
+    var scrollY = window.scrollY || window.pageYOffset || 0;
     var i = 0;
     var f = 0;
     for (var j = 1; j < secs.length; j += 1) {
-      var top = secs[j].el.getBoundingClientRect().top;
+      var top = secs[j].docTop - scrollY;
       var x = (mid - top + band) / (2 * band);
       if (x <= 0) break;
       i = j - 1;
@@ -437,9 +578,9 @@
       f = 0;
     }
     f = f * f * (3 - 2 * f);
-    var A = target(secs[i], time, a);
-    var B = target(secs[Math.min(i + 1, secs.length - 1)], time, a);
-    var pts = new Float32Array(PTS_LEN);
+    var A = target(secs[i], time, a, targetABuf);
+    var B = target(secs[Math.min(i + 1, secs.length - 1)], time, a, targetBBuf);
+    var pts = mixedBuf;
     for (var k = 0; k < PTS_LEN; k += 1) pts[k] = A.pts[k] + (B.pts[k] - A.pts[k]) * f;
     return { pts: pts, wv: A.wv + (B.wv - A.wv) * f, waveBase: A.waveBase + (B.waveBase - A.waveBase) * f };
   }
@@ -487,17 +628,20 @@
     frontCtx = frontCanvas ? frontCanvas.getContext('2d') : null;
   } catch (error) { frontCtx = null; }
   var clipCache = '';
+  var frontDrawn = false;
 
   function frontBands(vw, vh) {
     var list = [];
     if (!secs.length) return list;
+    var scrollX = window.scrollX || window.pageXOffset || 0;
+    var scrollY = window.scrollY || window.pageYOffset || 0;
     for (var i = 0; i < secs.length; i += 1) {
       if (secs[i].sel !== '#home' && secs[i].sel !== '#install') continue;
-      var r = secs[i].el.getBoundingClientRect();
-      var left = Math.max(0, r.left);
-      var right = Math.min(vw, r.right);
-      var top = Math.max(0, r.top);
-      var bottom = Math.min(vh, r.bottom);
+      var topRaw = secs[i].docTop - scrollY;
+      var left = Math.max(0, secs[i].docLeft - scrollX);
+      var right = Math.min(vw, secs[i].docRight - scrollX);
+      var top = Math.max(0, topRaw);
+      var bottom = Math.min(vh, topRaw + secs[i].height);
       if (right > left && bottom > top) list.push({ left: left, right: right, top: top, bottom: bottom });
     }
     list.sort(function (a, b) { return a.top - b.top; });
@@ -505,6 +649,7 @@
   }
 
   function clearFrontCanvas() {
+    frontDrawn = false;
     if (!frontCtx || !frontCanvas) return;
     if (frontCanvas.width > 0 && frontCanvas.height > 0) {
       frontCtx.clearRect(0, 0, frontCanvas.width, frontCanvas.height);
@@ -513,16 +658,24 @@
 
   function copyFront() {
     if (!frontCtx || !frontCanvas || !overlay) return;
+    var resized = false;
     if (frontCanvas.width !== overlay.width || frontCanvas.height !== overlay.height) {
       frontCanvas.width = overlay.width;
       frontCanvas.height = overlay.height;
+      resized = true;
     }
-    frontCtx.clearRect(0, 0, frontCanvas.width, frontCanvas.height);
-    var cw = overlay.clientWidth || window.innerWidth || 1;
-    var ch = overlay.clientHeight || window.innerHeight || 1;
+    var cw = (strip && strip.cssW) || overlay.clientWidth || window.innerWidth || 1;
+    var ch = (strip && strip.cssH) || overlay.clientHeight || window.innerHeight || 1;
     var sx = overlay.width / cw;
     var sy = overlay.height / ch;
     var bands = frontBands(cw, ch);
+    if (!bands.length) {
+      if (!resized && frontDrawn) frontCtx.clearRect(0, 0, frontCanvas.width, frontCanvas.height);
+      frontDrawn = false;
+      return;
+    }
+    frontCtx.clearRect(0, 0, frontCanvas.width, frontCanvas.height);
+    frontDrawn = true;
     var gl = strip && !strip.lost ? strip.gl : null;
     if (gl) {
       gl.enable(gl.SCISSOR_TEST);
@@ -592,6 +745,9 @@
   var heroDirty = true;
   var rafId = null;
   var lastTick = 0;
+  var sizeDirty = true;
+  var perfAvgMs = 0;
+  var perfSlowFrames = 0;
 
   function markStripFallback() {
     if (overlay) {
@@ -616,6 +772,31 @@
     if (!overlay) return;
     markStripFallback();
     ensureLoop();
+  }
+
+  function isSoftwareRenderer(gl) {
+    try {
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if (!ext) return false;
+      var renderer = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '');
+      return /swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(renderer);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function applyQuality(level) {
+    if (!QUALITY_SCALES[level] || level === qualityLevel) return false;
+    qualityLevel = level;
+    qualityScale = Math.min(QUALITY_SCALES[level], MAX_DPR);
+    FRAME_INTERVAL = QUALITY_INTERVALS[level];
+    sizeDirty = true;
+    perfAvgMs = 0;
+    perfSlowFrames = 0;
+    if (overlay) overlay.dataset.quality = level;
+    if (secs.length) measureSections();
+    if (!still) heroDirty = true;
+    return true;
   }
 
   function getStripUniforms(gl, program) {
@@ -653,6 +834,7 @@
       buf: buffer,
       cssW: 0,
       cssH: 0,
+      dpr: 0,
       lost: false
     };
     return unit;
@@ -660,16 +842,19 @@
 
   function resizeStrip() {
     if (!strip || strip.lost) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR, qualityScale);
+    if (!sizeDirty && strip.dpr === dpr && strip.cssW > 0 && strip.cssH > 0) return;
+    sizeDirty = false;
     var cw = Math.max(1, overlay.clientWidth || window.innerWidth || 1);
     var ch = Math.max(1, overlay.clientHeight || window.innerHeight || 1);
-    var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     var w = Math.max(1, Math.round(cw * dpr));
     var h = Math.max(1, Math.round(ch * dpr));
-    if (overlay.width !== w || overlay.height !== h || strip.cssW !== cw || strip.cssH !== ch) {
+    if (overlay.width !== w || overlay.height !== h || strip.cssW !== cw || strip.cssH !== ch || strip.dpr !== dpr) {
       overlay.width = w;
       overlay.height = h;
       strip.cssW = cw;
       strip.cssH = ch;
+      strip.dpr = dpr;
       strip.gl.viewport(0, 0, w, h);
       paintWord(strip.tex, w, h);
     }
@@ -697,7 +882,7 @@
     gl.uniform1f(U.wv, outWv);
     gl.uniform1f(U.waveBase, outWb);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    overlay.dataset.ready = 'true';
+    if (overlay.dataset.ready !== 'true') overlay.dataset.ready = 'true';
     copyFront();
   }
 
@@ -717,6 +902,7 @@
       return;
     }
     strip = rebuilt;
+    sizeDirty = true;
     if (overlay) {
       overlay.classList.remove('site-strip-overlay--fallback');
       overlay.style.clipPath = '';
@@ -752,12 +938,14 @@
       stripFallback();
       return;
     }
+    if (isSoftwareRenderer(gl)) applyQuality(QUALITY_LOW);
     var built = buildStrip(gl);
     if (!built) {
       stripFallback();
       return;
     }
     strip = built;
+    sizeDirty = true;
     overlay.classList.remove('site-strip-overlay--fallback');
     overlay.style.clipPath = '';
     if (frontCanvas) {
@@ -812,7 +1000,7 @@
     var cw = Math.max(1, heroCanvas.clientWidth || (heroSection ? heroSection.clientWidth : 1) || 1);
     var ch = Math.max(1, heroCanvas.clientHeight || (heroSection ? heroSection.clientHeight : 1) || 1);
     if (cw < 2 || ch < 2) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR, qualityScale);
     var w = Math.max(1, Math.round(cw * dpr));
     var h = Math.max(1, Math.round(ch * dpr));
     var gl = hero.gl;
@@ -830,7 +1018,7 @@
     gl.uniform1f(hero.U.L, staticMode ? lightTarget : lv);
     gl.uniform1i(hero.U.tx, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    heroCanvas.dataset.ready = 'true';
+    if (heroCanvas.dataset.ready !== 'true') heroCanvas.dataset.ready = 'true';
   }
 
   function onHeroLost(event) {
@@ -876,6 +1064,7 @@
       heroFallback();
       return;
     }
+    if (isSoftwareRenderer(gl)) applyQuality(QUALITY_LOW);
     var built = buildHero(gl);
     if (!built) {
       heroFallback();
@@ -928,10 +1117,19 @@
       rafId = requestAnimationFrame(tick);
       return;
     }
-    var dt = lastTick ? Math.min(0.1, (now - lastTick) / 1000) : FRAME_INTERVAL / 1000;
+    var actualMs = lastTick ? now - lastTick : 0;
+    var dt = lastTick ? Math.min(0.1, actualMs / 1000) : FRAME_INTERVAL / 1000;
     lastTick = now;
     stepTheme();
     if (stripRunning()) {
+      if (actualMs > 0 && actualMs < 250) {
+        perfAvgMs = perfAvgMs ? perfAvgMs + (actualMs - perfAvgMs) * 0.1 : actualMs;
+        if (perfAvgMs > PERF_SLOW_MS) perfSlowFrames += 1;
+        else perfSlowFrames = 0;
+        if (perfSlowFrames >= PERF_SLOW_FRAMES && qualityLevel !== QUALITY_LOW) {
+          applyQuality(QUALITY_NEXT[qualityLevel]);
+        }
+      }
       animTime += dt;
       ptr.mx += (ptr.tx - ptr.mx) * 0.07;
       ptr.my += (ptr.ty - ptr.my) * 0.07;
@@ -987,6 +1185,8 @@
   }
 
   function onResize() {
+    sizeDirty = true;
+    measureSections();
     if (frontCanvas && frontCanvas.classList.contains('site-strip-overlay--fallback')) updateFallbackClip();
     if (still) {
       drawStaticAll();
@@ -1002,6 +1202,8 @@
       ensureLoop();
       return;
     }
+    sizeDirty = true;
+    measureSections();
     if (still) {
       drawStaticAll();
     } else {
@@ -1011,22 +1213,37 @@
   }
 
   var staticRedrawQueued = false;
+  var measureQueued = false;
+  var sectionRO = null;
+
+  function observeSections() {
+    if (sectionRO || !('ResizeObserver' in window) || !secs.length) return;
+    try {
+      sectionRO = new window.ResizeObserver(function () { measureSections(); });
+      for (var i = 0; i < secs.length; i += 1) sectionRO.observe(secs[i].el);
+      if (shieldSpace) sectionRO.observe(shieldSpace);
+    } catch (error) { sectionRO = null; }
+  }
 
   function onScroll() {
-    if (!strip || strip.lost) updateFallbackClip();
-    if (still && !staticRedrawQueued) {
-      staticRedrawQueued = true;
-      requestAnimationFrame(function () {
+    if (still) staticRedrawQueued = true;
+    if (measureQueued) return;
+    measureQueued = true;
+    requestAnimationFrame(function () {
+      measureQueued = false;
+      measureSections();
+      if (!strip || strip.lost) updateFallbackClip();
+      if (still && staticRedrawQueued) {
         staticRedrawQueued = false;
-        if (still) drawStaticAll();
-      });
-    }
+        drawStaticAll();
+      }
+    });
   }
 
   function onPointerMove(event) {
     if (still || !overlay) return;
-    var cw = overlay.clientWidth || window.innerWidth || 1;
-    var ch = overlay.clientHeight || window.innerHeight || 1;
+    var cw = (strip && strip.cssW) || overlay.clientWidth || window.innerWidth || 1;
+    var ch = (strip && strip.cssH) || overlay.clientHeight || window.innerHeight || 1;
     ptr.tx = (event.clientX - cw / 2) / ch;
     ptr.ty = 1 - event.clientY / ch;
     ptr.on = 1;
@@ -1080,10 +1297,12 @@
 
   function bind() {
     findSections();
+    observeSections();
     if (overlay) {
       overlay.dataset.glassShine = String(settings.shine);
       overlay.dataset.stripMode = settings.mode;
       overlay.dataset.still = still ? 'true' : 'false';
+      overlay.dataset.quality = qualityLevel;
     }
     initHero();
     initStrip();
@@ -1098,6 +1317,11 @@
   document.addEventListener('visibilitychange', onVisibility);
   window.addEventListener('resize', onResize, { passive: true });
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', function () {
+    measureSections();
+    if (frontCanvas && frontCanvas.classList.contains('site-strip-overlay--fallback')) updateFallbackClip();
+    if (still) drawStaticAll();
+  });
   window.addEventListener('site-theme-change', onThemeChange);
   try {
     new MutationObserver(onThemeChange).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

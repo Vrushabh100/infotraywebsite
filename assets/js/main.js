@@ -217,9 +217,9 @@
     }
   }
 
-  if (spySections.length) {
+  if (railLinks.length && spySections.length) {
     window.addEventListener('scroll', scheduleSpy, { passive: true });
-    window.addEventListener('resize', scheduleSpy);
+    window.addEventListener('resize', scheduleSpy, { passive: true });
     updateSpy();
   }
 
@@ -347,6 +347,8 @@
     var pointerY = 0;
     var scrollY = 0;
     var raf = 0;
+    var heroScrollBound = false;
+    var heroLimit = window.innerHeight * 1.2;
 
     var applyParallax = function () {
       raf = 0;
@@ -362,6 +364,28 @@
 
     var queueParallax = function () {
       if (!raf) raf = window.requestAnimationFrame(applyParallax);
+    };
+
+    var onHeroScroll = function () {
+      var y = window.scrollY;
+      scrollY = y;
+      if (y < heroLimit) queueParallax();
+    };
+
+    var bindHeroScroll = function () {
+      if (heroScrollBound) return;
+      heroScrollBound = true;
+      window.addEventListener('scroll', onHeroScroll, { passive: true });
+    };
+
+    var unbindHeroScroll = function () {
+      if (!heroScrollBound) return;
+      heroScrollBound = false;
+      window.removeEventListener('scroll', onHeroScroll);
+    };
+
+    var onHeroResize = function () {
+      heroLimit = window.innerHeight * 1.2;
     };
 
     if (finePointer.matches && !reduceMotion.matches) {
@@ -384,14 +408,27 @@
         },
         { passive: true }
       );
-      window.addEventListener(
-        'scroll',
-        function () {
-          scrollY = window.scrollY;
-          if (window.scrollY < window.innerHeight * 1.2) queueParallax();
-        },
-        { passive: true }
-      );
+      window.addEventListener('resize', onHeroResize, { passive: true });
+
+      if ('IntersectionObserver' in window) {
+        var heroObserver = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                scrollY = window.scrollY;
+                bindHeroScroll();
+                queueParallax();
+              } else {
+                unbindHeroScroll();
+              }
+            });
+          },
+          { threshold: 0 }
+        );
+        heroObserver.observe(hero);
+      } else {
+        bindHeroScroll();
+      }
     }
   }
 

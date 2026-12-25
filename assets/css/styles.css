@@ -1,10 +1,10 @@
 /* Infotray shared stylesheet.
    Partials are plain CSS and require no build step. */
-@import url("base.css?v=1.5.0");
-@import url("home.css?v=1.5.0");
-@import url("pages.css?v=1.5.0");
-@import url("theme.css?v=1.5.0");
-@import url("inner.css?v=1.5.0");
-@import url("redesign.css?v=1.5.0");
-@import url("site-strip.css?v=1.5.0");
-@import url("cypher.css?v=1.5.0");
+@import url("base.css?v=1.6.0");
+@import url("home.css?v=1.6.0");
+@import url("pages.css?v=1.6.0");
+@import url("theme.css?v=1.6.0");
+@import url("inner.css?v=1.6.0");
+@import url("redesign.css?v=1.6.0");
+@import url("site-strip.css?v=1.6.0");
+@import url("cypher.css?v=1.6.0");

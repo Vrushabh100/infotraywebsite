@@ -1258,6 +1258,11 @@ body.rd-menu-open {
   z-index: 2;
 }
 
+.rd-deck:not(.is-deck-ready) .rd-deck__counter,
+.rd-deck:not(.is-deck-ready) .rd-deck__progress {
+  display: none !important;
+}
+
 .rd-deck__rail {
   position: relative;
   display: flex;
