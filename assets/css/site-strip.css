@@ -200,6 +200,16 @@ body.pv-page .pv-main .pv-specs .pv-specs__grid::before {
   left: -20px;
 }
 
+/* Simple Ownership frost card is more transparent than the other frost cards;
+   --strip-frost-bg stays unchanged for upload/security/specs. */
+html:not([data-theme="light"]) body.pv-page .pv-main #pricing .pv-head--center::before {
+  background: rgba(14, 15, 19, 0.68);
+}
+
+html[data-theme="light"] body.pv-page .pv-main #pricing .pv-head--center::before {
+  background: rgba(255, 253, 248, 0.74);
+}
+
 @media (max-width: 760px) {
   body.pv-page .pv-main #download .cy-manifesto__inner::before {
     top: -18px;
