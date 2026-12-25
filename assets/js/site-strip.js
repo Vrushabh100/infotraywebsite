@@ -5,7 +5,9 @@
    mapping). Geometry, scroll morph and pointer bend follow the approved
    preview: wave on #home (approved hero centreline), ring on #download, tray
    on #features, shield on #security, infinity on #pricing, wave on #install
-   (front) and .pv-specs, with rounded end caps on open shapes.
+   (front) and .pv-specs, with rounded end caps on open shapes. Shapes use
+   N=72 samples with 9 Laplacian smoothing passes (shield 2) and in-between
+   morphs get extra non-wrapping smoothing so transitions stay smooth.
    The WebGL frame is rendered once on #site-strip (behind layer) and copied
    1:1 into #site-strip-front, clipped to the on-screen rects of #home and
    #install, so the ribbon is above text only there and behind everywhere else
@@ -57,11 +59,24 @@
   var INTRO_MS = 1800;
   var STATIC_TIME = 1.2;
 
-  var N = 48;
+  var N = 72;
   var TAU = Math.PI * 2;
   var PTS_LEN = (N + 1) * 2;
   var NARROW_MAX = 980;
   var MORPH_EASE = 0.14;
+  var MIX_PASSES = 5;
+  var MIX_PASSES_CLOSED = 3;
+  var OUT_MIX_PASSES = 4;
+  /* Closed<->wave and closed<->closed morphs open the closed loop at a fixed
+     seam while blending, so the loop unfolds instead of folding over itself.
+     Gap and seam are driven by e = min(f, 1-f): zero at the 0.02/0.98 morph
+     window edges (pure shapes untouched) and widest mid-morph. */
+  var MORPH_CUT = { ring: 18, tray: 18, shield: 36, infinity: 18 };
+  var MORPH_GAP = 0.5;
+  var MORPH_RISE = 0.2;
+  var MORPH_GAP_POW = 1.5;
+  var MORPH_CUT_POW = 2;
+  var MORPH_FADE = 0.06;
 
   var mqReduce = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -466,6 +481,9 @@
   var targetABuf = new Float32Array(PTS_LEN);
   var targetBBuf = new Float32Array(PTS_LEN);
   var mixedBuf = new Float32Array(PTS_LEN);
+  var mixTmpBuf = new Float32Array(PTS_LEN);
+  var mixSmBuf = new Float32Array(PTS_LEN);
+  var morphPt = [0, 0];
 
   function findSections() {
     secs = [];
@@ -537,7 +555,7 @@
       rawBuf[i * 2] = p[0];
       rawBuf[i * 2 + 1] = p[1];
     }
-    var passes = s.shape === 'shield' ? 1 : 4;
+    var passes = s.shape === 'shield' ? 2 : 9;
     var src = rawBuf;
     var dst = nxtBuf;
     for (var pass = 0; pass < passes; pass += 1) {
@@ -557,6 +575,111 @@
       pts[i * 2 + 1] = cy + src[idx + 1] * sc;
     }
     return { pts: pts, wv: 0, waveBase: s.y != null ? s.y : (a < 1 ? 0.66 : 0.62) };
+  }
+
+  /* Extra Laplacian passes only for in-between morph polylines. Open blends
+     hold their endpoints so end caps and pure shapes stay untouched. */
+  function smoothMixed(pts, passes, wrap) {
+    var src = pts;
+    var dst = mixTmpBuf;
+    var count = wrap ? N : N + 1;
+    for (var pass = 0; pass < passes; pass += 1) {
+      for (var i = 0; i < count; i += 1) {
+        if (!wrap && (i === 0 || i === N)) {
+          dst[i * 2] = src[i * 2];
+          dst[i * 2 + 1] = src[i * 2 + 1];
+          continue;
+        }
+        var im = wrap ? (i + N - 1) % N : i - 1;
+        var ip = wrap ? (i + 1) % N : i + 1;
+        dst[i * 2] = (src[im * 2] + 2 * src[i * 2] + src[ip * 2]) / 4;
+        dst[i * 2 + 1] = (src[im * 2 + 1] + 2 * src[i * 2 + 1] + src[ip * 2 + 1]) / 4;
+      }
+      if (wrap) {
+        dst[N * 2] = dst[0];
+        dst[N * 2 + 1] = dst[1];
+      }
+      var swap = src;
+      src = dst;
+      dst = swap;
+    }
+    if (src !== pts) pts.set(src);
+  }
+
+  function morphDrive(e) {
+    var x = (e - 0.02) / MORPH_RISE;
+    return x <= 0 ? 0 : (x >= 1 ? 1 : x);
+  }
+
+  function morphFade(e) {
+    var x = (e - 0.02) / MORPH_FADE;
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    return x * x * (3 - 2 * x);
+  }
+
+  /* Sample a closed loop at continuous phase u (0..1). Result in morphPt. */
+  function sampleLoop(src, u) {
+    u -= Math.floor(u);
+    var x = u * N;
+    var i0 = Math.floor(x);
+    var fr = x - i0;
+    var i1 = (i0 + 1) % N;
+    morphPt[0] = src[i0 * 2] + (src[i1 * 2] - src[i0 * 2]) * fr;
+    morphPt[1] = src[i0 * 2 + 1] + (src[i1 * 2 + 1] - src[i0 * 2 + 1]) * fr;
+  }
+
+  function smoothFaded(pts, passes, w) {
+    if (passes <= 0 || w <= 0.0001) return;
+    if (w >= 1) {
+      smoothMixed(pts, passes, false);
+      return;
+    }
+    mixSmBuf.set(pts);
+    smoothMixed(mixSmBuf, passes, false);
+    for (var k = 0; k < PTS_LEN; k += 1) pts[k] += (mixSmBuf[k] - pts[k]) * w;
+  }
+
+  /* In-between polyline. Closed sides are sampled along an arc that opens
+     around the seam by gap g as drive grows; the wave side keeps its own
+     x-ordered samples. Returns wave weight in wv. */
+  function morphPoly(pts, A, B, f, aShape, bShape, drive, wv) {
+    var k;
+    var i;
+    var g;
+    var s;
+    var t;
+    var ax;
+    var ay;
+    if (drive <= 0) {
+      for (k = 0; k < PTS_LEN; k += 1) pts[k] = A.pts[k] + (B.pts[k] - A.pts[k]) * f;
+      return;
+    }
+    g = Math.min(0.5, MORPH_GAP * Math.pow(drive, MORPH_GAP_POW));
+    if (A.wv === 0 && B.wv === 0) {
+      var sA = (MORPH_CUT[aShape] || 0) * Math.pow(drive, MORPH_CUT_POW) / N;
+      var sB = (MORPH_CUT[bShape] || 0) * Math.pow(drive, MORPH_CUT_POW) / N;
+      for (i = 0; i <= N; i += 1) {
+        t = i / N;
+        sampleLoop(A.pts, sA + g + (1 - 2 * g) * t);
+        ax = morphPt[0];
+        ay = morphPt[1];
+        sampleLoop(B.pts, sB + g + (1 - 2 * g) * t);
+        pts[i * 2] = ax * (1 - f) + morphPt[0] * f;
+        pts[i * 2 + 1] = ay * (1 - f) + morphPt[1] * f;
+      }
+      return;
+    }
+    var wc = 1 - wv;
+    var W = A.wv === 1 ? A.pts : B.pts;
+    var C = A.wv === 1 ? B.pts : A.pts;
+    var cShape = A.wv === 1 ? bShape : aShape;
+    s = (MORPH_CUT[cShape] || 0) * Math.pow(drive, MORPH_CUT_POW) / N;
+    for (i = 0; i <= N; i += 1) {
+      sampleLoop(C, s + g + (1 - 2 * g) * (i / N));
+      pts[i * 2] = W[i * 2] * wv + morphPt[0] * wc;
+      pts[i * 2 + 1] = W[i * 2 + 1] * wv + morphPt[1] * wc;
+    }
   }
 
   function mixedTarget(time, a) {
@@ -582,6 +705,10 @@
     var B = target(secs[Math.min(i + 1, secs.length - 1)], time, a, targetBBuf);
     var pts = mixedBuf;
     for (var k = 0; k < PTS_LEN; k += 1) pts[k] = A.pts[k] + (B.pts[k] - A.pts[k]) * f;
+    if (f > 0.02 && f < 0.98) {
+      if (A.wv === 0 && B.wv === 0) smoothMixed(pts, MIX_PASSES_CLOSED, true);
+      else if (A.wv !== B.wv) smoothMixed(pts, MIX_PASSES, false);
+    }
     return { pts: pts, wv: A.wv + (B.wv - A.wv) * f, waveBase: A.waveBase + (B.waveBase - A.waveBase) * f };
   }
 
@@ -593,7 +720,9 @@
   function buildGeometry(time, ease, mx, my, bend) {
     var a = overlay.width / Math.max(1, overlay.height);
     var g = mixedTarget(time, a);
-    if (!curGeo || ease >= 1 || g.wv >= 0.9995) {
+    var waveTarget = g.wv >= 0.9995;
+    var arrived = !curGeo || curGeo.wv >= 0.9995;
+    if (!curGeo || ease >= 1 || (waveTarget && arrived)) {
       if (!curGeo) curGeo = { pts: new Float32Array(g.pts), wv: g.wv, wb: g.waveBase };
       else {
         curGeo.pts.set(g.pts);
@@ -601,9 +730,10 @@
         curGeo.wb = g.waveBase;
       }
     } else {
-      for (var j = 0; j < PTS_LEN; j += 1) curGeo.pts[j] += (g.pts[j] - curGeo.pts[j]) * ease;
-      curGeo.wv += (g.wv - curGeo.wv) * ease;
-      curGeo.wb += (g.waveBase - curGeo.wb) * ease;
+      var step = waveTarget ? Math.max(ease, 0.5) : ease;
+      for (var j = 0; j < PTS_LEN; j += 1) curGeo.pts[j] += (g.pts[j] - curGeo.pts[j]) * step;
+      curGeo.wv += (g.wv - curGeo.wv) * step;
+      curGeo.wb += (g.waveBase - curGeo.wb) * step;
     }
     outPts.set(curGeo.pts);
     outWv = curGeo.wv;
@@ -616,6 +746,7 @@
         outPts[i * 2 + 1] += (my - py) * 0.22 * bend * fall;
       }
     }
+    if (outWv > 0.02 && outWv < 0.98) smoothMixed(outPts, OUT_MIX_PASSES, false);
     return true;
   }
 

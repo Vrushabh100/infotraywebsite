@@ -355,7 +355,7 @@ body.pv-page,
 .rd-deck__frame {
   border: 1px solid var(--cy-line);
   border-radius: 2px;
-  background: rgba(13, 14, 17, 0.50);
+  background: rgba(13, 14, 17, 0.42);
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
   color: var(--cy-text);
   -webkit-backdrop-filter: blur(18px) saturate(130%);
@@ -432,7 +432,7 @@ body.pv-page,
 .rd-deck-card {
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 2px;
-  background: rgba(13, 14, 17, 0.50);
+  background: rgba(13, 14, 17, 0.42);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
   color: var(--cy-text);
   -webkit-backdrop-filter: blur(18px) saturate(130%);
@@ -807,7 +807,7 @@ body.pv-page,
 
 .pv-main .pv-plan--pro {
   border-left: 1px solid var(--cy-line);
-  background: rgba(16, 16, 20, 0.62);
+  background: rgba(16, 16, 20, 0.50);
   box-shadow: none;
   color: var(--cy-ink);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
